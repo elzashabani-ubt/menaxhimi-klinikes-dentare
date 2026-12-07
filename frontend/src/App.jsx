@@ -1,0 +1,68 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './context/AuthContext.jsx';
+import Layout from './components/Layout.jsx';
+import PublicLayout from './components/PublicLayout.jsx';
+
+import Home from './pages/public/Home.jsx';
+import PublicServices from './pages/public/Services.jsx';
+import About from './pages/public/About.jsx';
+import Contact from './pages/public/Contact.jsx';
+import Login from './pages/Login.jsx';
+import Signup from './pages/Signup.jsx';
+
+import Dashboard from './pages/Dashboard.jsx';
+import Patients from './pages/Patients.jsx';
+import Appointments from './pages/Appointments.jsx';
+import AppointmentDetail from './pages/AppointmentDetail.jsx';
+import Users from './pages/Users.jsx';
+import ServicesAdmin from './pages/admin/ServicesAdmin.jsx';
+import InventoryAdmin from './pages/admin/InventoryAdmin.jsx';
+import ReviewsAdmin from './pages/admin/ReviewsAdmin.jsx';
+import MessagesAdmin from './pages/admin/MessagesAdmin.jsx';
+
+const STAFF = ['admin', 'dentist', 'receptionist'];
+
+function Protected({ children }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+function Roles({ allow, children }) {
+  const { user } = useAuth();
+  return allow.includes(user.role) ? children : <Navigate to="/app" replace />;
+}
+
+function AppHome() {
+  const { user } = useAuth();
+  return user.role === 'patient' ? <Navigate to="/app/appointments" replace /> : <Dashboard />;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/services" element={<PublicServices />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+      </Route>
+
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+
+      <Route path="/app" element={<Protected><Layout /></Protected>}>
+        <Route index element={<AppHome />} />
+        <Route path="appointments" element={<Appointments />} />
+        <Route path="appointments/:id" element={<AppointmentDetail />} />
+        <Route path="patients" element={<Roles allow={STAFF}><Patients /></Roles>} />
+        <Route path="users" element={<Roles allow={['admin']}><Users /></Roles>} />
+        <Route path="services" element={<Roles allow={['admin', 'receptionist']}><ServicesAdmin /></Roles>} />
+        <Route path="inventory" element={<Roles allow={['admin', 'receptionist']}><InventoryAdmin /></Roles>} />
+        <Route path="reviews" element={<Roles allow={['admin']}><ReviewsAdmin /></Roles>} />
+        <Route path="messages" element={<Roles allow={['admin']}><MessagesAdmin /></Roles>} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
