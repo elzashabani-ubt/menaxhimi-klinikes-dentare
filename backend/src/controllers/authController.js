@@ -1,0 +1,18 @@
+const authService = require('../services/authService');
+const asyncHandler = require('../utils/asyncHandler');
+
+exports.login = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await authService.login(req.body.email, req.body.password) });
+});
+
+exports.signup = asyncHandler(async (req, res) => {
+  res.status(201).json({ success: true, data: await authService.signup(req.body) });
+});
+
+exports.register = asyncHandler(async (req, res) => {
+  res.status(201).json({ success: true, data: await authService.register(req.body) });
+});
+
+exports.dentists = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await authService.getDentists() });
+});
