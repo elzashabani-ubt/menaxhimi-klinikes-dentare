@@ -1,0 +1,26 @@
+DENTACARE - UDHEZIMET (lexoji nje here)
+
+PARA SE TE FILLOSH
+- Duhet Node.js dhe MySQL (me Workbench) te instaluar.
+- Hape MySQL Workbench, kliko Local instance MySQL80.
+
+HAPI 1: DATABAZA
+a) Nese e ke krijuar tashme databazen "dental_clinic" me schema.sql, kalo te (b).
+   Nese jo: hape backend/database/schema.sql, kopjo gjithcka, ngjite ne Workbench, shtyp vetetimen.
+b) Hape backend/database/migration_phase1.sql, kopjo gjithcka, ngjite ne Workbench, shtyp vetetimen.
+   KUJDES: ekzekutoje VETEM NJE HERE. Nese e ke ekzekutuar tashme, mos e ekzekuto perseri.
+
+HAPI 2: FJALEKALIMI
+- Hape backend/.env me VS Code dhe shkruaj fjalekalimin e MySQL pas DB_PASSWORD=
+  Shembull: DB_PASSWORD=root1234   (pa hapesira, pa thonjeza). Ruaje me Ctrl+S.
+
+HAPI 3: INSTALIMI (nje here)
+- Kliko dy here 1-INSTALO.bat dhe prit te mbaroje.
+- Pastaj ne terminal te VS Code, brenda ketij folderi:  npm run seed
+  (krijon perdoruesit admin; nese e ke bere tashme, kalo)
+
+HAPI 4: NDEZJA (cdo here)
+- Kliko dy here 2-NDIZ.bat   ose ne terminal:  npm run dev
+- Hape http://localhost:5173
+
+HYRJA: admin@clinic.com   Fjalekalimi: Admin1234

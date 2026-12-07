@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/authController');
+const { authenticate, authorize } = require('../middlewares/auth');
+const rateLimit = require('../middlewares/rateLimit');
+
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
+
+router.post('/login', limiter, ctrl.login);
+router.post('/signup', limiter, ctrl.signup);
+router.post('/register', authenticate, authorize('admin'), ctrl.register);
+router.get('/dentists', authenticate, ctrl.dentists);
+
+module.exports = router;
