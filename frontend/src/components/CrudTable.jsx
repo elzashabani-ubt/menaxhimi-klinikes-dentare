@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react';
+
+const isOn = (v) => v === true || v === 1 || v === '1';
+
+export default function CrudTable({
+  addLabel = 'Shto', api, columns, fields, searchKeys = [], searchPlaceholder = 'Kërko...',
+  canAdd = true, canEdit = true, canDelete = true,
+}) {
+  const [rows, setRows] = useState([]);
+  const [q, setQ] = useState('');
+  const [editing, setEditing] = useState(null); // null | {} (i ri) | rreshti
+  const [form, setForm] = useState({});
+  const [error, setError] = useState('');
+
+  const load = () => api.list().then(setRows).catch((e) => setError(e.message));
+  useEffect(() => { load(); }, []);
+
+  const open = (row) => {
+    setEditing(row || {});
+    setForm(row ? { ...row } : Object.fromEntries(fields.map((f) => [f.key, f.default ?? ''])));
+    setError('');
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+    try {
+      if (editing.id) await api.update(editing.id, form);
+      else await api.create(form);
+      setEditing(null);
+      setError('');
+      load();
+    } catch (err) { setError(err.message); }
+  };
+
+  const remove = async (row) => {
+    if (!confirm('Fshij këtë regjistër?')) return;
+    try { await api.remove(row.id); setError(''); load(); } catch (err) { setError(err.message); }
+  };
+
+  const filtered = rows.filter((r) =>
+    !q || searchKeys.some((k) => String(r[k] ?? '').toLowerCase().includes(q.toLowerCase())));
+
+  const set = (k, v) => setForm({ ...form, [k]: v });
+
+  return (
+    <>
+      {error && !editing && <p className="error">{error}</p>}
+      <div className="card">
+        <div className="toolbar">
+          {searchKeys.length > 0 && (
+            <input className="grow" placeholder={searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
+          )}
+          {canAdd && <button onClick={() => open(null)}>＋ {addLabel}</button>}
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {columns.map((c) => <th key={c.key}>{c.label}</th>)}
+                {(canEdit || canDelete) && <th></th>}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r) => (
+                <tr key={r.id}>
+                  {columns.map((c) => <td key={c.key}>{c.render ? c.render(r) : r[c.key]}</td>)}
+                  {(canEdit || canDelete) && (
+                    <td className="row-actions">
+                      {canEdit && <button onClick={() => open(r)}>✏️</button>}
+                      {canDelete && <button className="danger" onClick={() => remove(r)}>🗑</button>}
+                    </td>
+                  )}
+                </tr>
+              ))}
+              {filtered.length === 0 && <tr><td colSpan={columns.length + 1} className="muted">Nuk ka të dhëna</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {editing && (
+        <div className="modal-back" onClick={() => setEditing(null)}>
+          <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={save}>
+            <h3>{editing.id ? 'Ndrysho' : addLabel}</h3>
+            {error && <p className="error">{error}</p>}
+            {fields.map((f) => (
+              <label key={f.key} className="field">
+                <span>{f.label}</span>
+                {f.type === 'select' ? (
+                  <select value={form[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} required={f.required}>
+                    <option value="">Zgjidh...</option>
+                    {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                ) : f.type === 'textarea' ? (
+                  <textarea rows="3" value={form[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
+                ) : f.type === 'checkbox' ? (
+                  <input type="checkbox" checked={isOn(form[f.key])} onChange={(e) => set(f.key, e.target.checked)} />
+                ) : (
+                  <input type={f.type || 'text'} step={f.step} min={f.min} value={form[f.key] ?? ''}
+                    onChange={(e) => set(f.key, e.target.value)} required={f.required} />
+                )}
+              </label>
+            ))}
+            <div className="modal-actions">
+              <button type="submit">Ruaj</button>
+              <button type="button" className="ghost" onClick={() => setEditing(null)}>Anulo</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

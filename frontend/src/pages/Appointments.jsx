@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { appointmentApi, patientApi, serviceApi, authApi } from '../api/services.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { STATUS, fmtDateTime, toApiDate, riskLevel } from '../utils.js';
+
+export default function Appointments() {
+  const { user } = useAuth();
+  const isPatient = user.role === 'patient';
+  const canCreate = isPatient || ['admin', 'receptionist'].includes(user.role);
+  const [params] = useSearchParams();
+
+  const [items, setItems] = useState([]);
+  const [patients, setPatients] = useState([]);
+  const [dentists, setDentists] = useState([]);
+  const [services, setServices] = useState([]);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [showForm, setShowForm] = useState(!!params.get('service'));
+  const [form, setForm] = useState({ patient_id: '', dentist_id: '', service_id: params.get('service') || '', appointment_date: '', reason: '' });
+  const [error, setError] = useState('');
+  const [ok, setOk] = useState('');
+
+  const load = () => appointmentApi.list({ search, status }).then(setItems).catch((e) => setError(e.message));
+
+  useEffect(() => { load(); }, [search, status]);
+  useEffect(() => {
+    serviceApi.list().then(setServices);
+    authApi.dentists().then(setDentists);
+    if (!isPatient) patientApi.list().then(setPatients).catch(() => {});
+  }, []);
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    try {
+      await appointmentApi.create({ ...form, appointment_date: toApiDate(form.appointment_date) });
+      setForm({ patient_id: '', dentist_id: '', service_id: '', appointment_date: '', reason: '' });
+      setShowForm(false);
+      setError('');
+      setOk('Termini u caktua me sukses.');
+      load();
+    } catch (err) { setOk(''); setError(err.message); }
+  };
+
+  const cancel = async (id) => {
+    if (!confirm('Anulo këtë termin?')) return;
+    try { await appointmentApi.cancel(id); setError(''); load(); } catch (err) { setError(err.message); }
+  };
+
+  const remove = async (id) => {
+    if (!confirm('Fshij terminin përgjithmonë?')) return;
+    try { await appointmentApi.remove(id); load(); } catch (err) { setError(err.message); }
+  };
+
+  return (
+    <>
+      <h1>{isPatient ? 'Terminet e mia' : 'Terminet'}</h1>
+      {error && <p className="error">{error}</p>}
+      {ok && <p className="success">{ok}</p>}
+
+      {showForm && (
+        <form className="card grid" onSubmit={submit}>
+          {!isPatient && (
+            <select value={form.patient_id} onChange={set('patient_id')} required>
+              <option value="">Zgjidh pacientin</option>
+              {patients.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>)}
+            </select>
+          )}
+          <select value={form.service_id} onChange={set('service_id')}>
+            <option value="">Shërbimi (opsional)</option>
+            {services.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.duration_min} min)</option>)}
+          </select>
+          <select value={form.dentist_id} onChange={set('dentist_id')} required>
+            <option value="">Zgjidh dentistin</option>
+            {dentists.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
+          </select>
+          <input type="datetime-local" value={form.appointment_date} onChange={set('appointment_date')} required />
+          <input placeholder="Arsyeja" value={form.reason} onChange={set('reason')} />
+          <button type="submit">Cakto termin</button>
+        </form>
+      )}
+
+      <div className="card">
+        <div className="toolbar">
+          <input className="grow" placeholder="Kërko pacient / shërbim / arsye..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">Të gjitha statuset</option>
+            {Object.entries(STATUS).map(([v, s]) => <option key={v} value={v}>{s.label}</option>)}
+          </select>
+          {canCreate && <button onClick={() => setShowForm(!showForm)}>{showForm ? '✕ Mbyll' : '＋ Termin i ri'}</button>}
+        </div>
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pacienti</th><th>Dentisti</th><th>Shërbimi</th><th>Data dhe ora</th>{!isPatient && <th>Rreziku</th>}<th>Statusi</th><th></th></tr>
+            </thead>
+            <tbody>
+              {items.map((a) => (
+                <tr key={a.id}>
+                  <td><b>{a.patient_name}</b><br /><small className="muted-l">{a.patient_phone}</small></td>
+                  <td>{a.dentist_name}</td>
+                  <td>{a.service_name || a.reason || '—'}</td>
+                  <td>{fmtDateTime(a.appointment_date)}</td>
+                  {!isPatient && <td>{a.risk != null ? <span className={`risk ${riskLevel(a.risk)}`}>{a.risk}%</span> : '—'}</td>}
+                  <td><span className={`badge ${a.status}`}>{STATUS[a.status].label}</span></td>
+                  <td className="row-actions">
+                    <Link className="btn-sm" to={`/app/appointments/${a.id}`}>👁</Link>
+                    {isPatient && ['pending', 'confirmed'].includes(a.status) && <button className="danger" onClick={() => cancel(a.id)}>Anulo</button>}
+                    {user.role === 'admin' && <button className="danger" onClick={() => remove(a.id)}>🗑</button>}
+                  </td>
+                </tr>
+              ))}
+              {items.length === 0 && <tr><td colSpan="7" className="muted">Nuk ka termine</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  );
+}
