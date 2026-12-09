@@ -16,3 +16,16 @@ exports.register = asyncHandler(async (req, res) => {
 exports.dentists = asyncHandler(async (req, res) => {
   res.json({ success: true, data: await authService.getDentists() });
 });
+
+exports.me = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await authService.me(req.user.id) });
+});
+
+exports.updateMe = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await authService.updateMe(req.user.id, req.body) });
+});
+
+exports.changePassword = asyncHandler(async (req, res) => {
+  await authService.changePassword(req.user.id, req.body);
+  res.json({ success: true, data: null });
+});

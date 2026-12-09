@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthShell from '../components/AuthShell.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 export default function Signup() {
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const from = useLocation().state?.from;
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', password: '' });
   const [error, setError] = useState('');
@@ -17,7 +19,8 @@ export default function Signup() {
     e.preventDefault();
     setBusy(true);
     try {
-      await signup(form);
+      const user = await signup(form);
+      toast(`Llogaria u krijua. Mirë se erdhe, ${user.full_name}!`);
       navigate(from || '/app/appointments');
     } catch (err) {
       setError(err.message);

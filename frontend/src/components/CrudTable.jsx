@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../context/ToastContext.jsx';
+import Icon from './Icon.jsx';
 
 const isOn = (v) => v === true || v === 1 || v === '1';
 
@@ -56,7 +57,7 @@ export default function CrudTable({
             <input className="grow" placeholder={searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
           )}
           <span className="count">{filtered.length} regjistra</span>
-          {canAdd && <button onClick={() => open(null)}>＋ {addLabel}</button>}
+          {canAdd && <button onClick={() => open(null)}><Icon name="plus" size={16} /> {addLabel}</button>}
         </div>
         <div className="table-wrap">
           <table>
@@ -72,8 +73,8 @@ export default function CrudTable({
                   {columns.map((c) => <td key={c.key}>{c.render ? c.render(r) : r[c.key]}</td>)}
                   {(canEdit || canDelete) && (
                     <td className="row-actions">
-                      {canEdit && <button onClick={() => open(r)} title="Ndrysho">✏️</button>}
-                      {canDelete && <button className="danger" onClick={() => remove(r)} title="Fshij">🗑</button>}
+                      {canEdit && <button className="icon-btn" onClick={() => open(r)} title="Ndrysho" aria-label="Ndrysho"><Icon name="edit" size={16} /></button>}
+                      {canDelete && <button className="icon-btn danger" onClick={() => remove(r)} title="Fshij" aria-label="Fshij"><Icon name="trash" size={16} /></button>}
                     </td>
                   )}
                 </tr>

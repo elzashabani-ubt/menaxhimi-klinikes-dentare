@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Icon from '../components/Icon.jsx';
 import { appointmentApi } from '../api/services.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { STATUS, fmtDateTime, fmtMoney, toApiDate, toInputDate, riskLevel, riskLabel } from '../utils.js';
+import { STATUS, INVOICE_STATUS, fmtDateTime, fmtMoney, toApiDate, toInputDate, riskLevel, riskLabel } from '../utils.js';
 
 export default function AppointmentDetail() {
   const { id } = useParams();
@@ -12,11 +13,14 @@ export default function AppointmentDetail() {
   const [edit, setEdit] = useState(false);
   const [form, setForm] = useState({});
   const [error, setError] = useState('');
+  const [tr, setTr] = useState({ items: [], total: 0, invoice: null });
+  const [tForm, setTForm] = useState({ name: '', tooth_number: '', price: '' });
 
-  const load = () => appointmentApi.get(id).then((x) => {
+  const loadTreatments = () => appointmentApi.treatments(id).then(setTr).catch(() => {});
+  const load = () => { loadTreatments(); return appointmentApi.get(id).then((x) => {
     setA(x);
     setForm({ appointment_date: toInputDate(x.appointment_date), status: x.status, reason: x.reason || '', notes: x.notes || '' });
-  }).catch((e) => setError(e.message));
+  }).catch((e) => setError(e.message)); };
 
   useEffect(() => { load(); }, [id]);
 
@@ -25,6 +29,18 @@ export default function AppointmentDetail() {
   };
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const addTreatment = async (e, preset) => {
+    e?.preventDefault();
+    try {
+      setTr(await appointmentApi.addTreatment(id, preset || tForm));
+      setTForm({ name: '', tooth_number: '', price: '' });
+      setError('');
+    } catch (err) { setError(err.message); }
+  };
+  const removeTreatment = async (tid) => {
+    try { setTr(await appointmentApi.removeTreatment(id, tid)); setError(''); } catch (err) { setError(err.message); }
+  };
 
   if (error && !a) return <><Link to="/app/appointments">← Kthehu</Link><p className="error">{error}</p></>;
   if (!a) return <p>Duke ngarkuar...</p>;
@@ -101,6 +117,45 @@ export default function AppointmentDetail() {
             ) : <p className="muted-l">Rreziku llogaritet vetëm për terminet në pritje ose të konfirmuara.</p>}
           </div>
         )}
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <h4><Icon name="clipboard" size={18} /> Trajtimet e kryera</h4>
+          {tr.invoice && (
+            <span className="inline-info">
+              Fatura {tr.invoice.invoice_number} <span className={`badge ${INVOICE_STATUS[tr.invoice.status].cls}`}>{INVOICE_STATUS[tr.invoice.status].label}</span>
+            </span>
+          )}
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Trajtimi</th><th>Dhëmbi</th><th>Çmimi</th>{isStaff && <th></th>}</tr></thead>
+            <tbody>
+              {tr.items.map((t) => (
+                <tr key={t.id}><td><b>{t.name}</b></td><td>{t.tooth_number || '—'}</td><td>{fmtMoney(t.price)}</td>
+                  {isStaff && <td className="row-actions"><button className="icon-btn danger" title="Hiq" onClick={() => removeTreatment(t.id)}><Icon name="trash" size={16} /></button></td>}
+                </tr>
+              ))}
+              {tr.items.length === 0 && <tr><td colSpan="4" className="muted">Asnjë trajtim i regjistruar</td></tr>}
+            </tbody>
+            {tr.items.length > 0 && <tfoot><tr><td colSpan="2"><b>Totali</b></td><td colSpan={isStaff ? 2 : 1}><b>{fmtMoney(tr.total)}</b></td></tr></tfoot>}
+          </table>
+        </div>
+        {isStaff && (
+          <form className="treatment-form" onSubmit={addTreatment}>
+            <input placeholder="Trajtimi (p.sh. Mbushje)" value={tForm.name} onChange={(e) => setTForm({ ...tForm, name: e.target.value })} required />
+            <input placeholder="Dhëmbi" className="narrow" value={tForm.tooth_number} onChange={(e) => setTForm({ ...tForm, tooth_number: e.target.value })} />
+            <input type="number" step="0.01" min="0" placeholder="Çmimi €" className="narrow" value={tForm.price} onChange={(e) => setTForm({ ...tForm, price: e.target.value })} required />
+            <button type="submit"><Icon name="plus" size={16} /> Shto</button>
+            {a.service_name && tr.items.length === 0 && (
+              <button type="button" className="ghost" onClick={() => addTreatment(null, { name: a.service_name, tooth_number: '', price: a.service_price ?? 0 })}>
+                Shto “{a.service_name}” ({fmtMoney(a.service_price)})
+              </button>
+            )}
+          </form>
+        )}
+        {isStaff && <p className="muted-l" style={{ marginTop: 10 }}>Kur termini shënohet “Përfundo”, fatura krijohet automatikisht nga këto trajtime (ose nga çmimi i shërbimit).</p>}
       </div>
     </>
   );

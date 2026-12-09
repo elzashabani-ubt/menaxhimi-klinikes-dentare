@@ -32,8 +32,11 @@ exports.findAll = async ({ date, patientId, dentistId, status, search } = {}) =>
   return rows;
 };
 
-exports.findRecent = async (limit = 6) => {
-  const [rows] = await db.query(`${BASE} ORDER BY a.appointment_date DESC LIMIT ?`, [limit]);
+exports.findRecent = async (limit = 6, { dentistId } = {}) => {
+  const [rows] = await db.query(
+    `${BASE} ${dentistId ? 'WHERE a.dentist_id = ?' : ''} ORDER BY a.appointment_date DESC LIMIT ?`,
+    dentistId ? [dentistId, limit] : [limit]
+  );
   return rows;
 };
 

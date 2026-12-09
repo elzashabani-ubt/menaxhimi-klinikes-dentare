@@ -9,6 +9,9 @@ export const authApi = {
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
   signup: (data) => request('/auth/signup', { method: 'POST', body: data }),
   dentists: () => request('/auth/dentists'),
+  me: () => request('/auth/me'),
+  updateMe: (data) => request('/auth/me', { method: 'PUT', body: data }),
+  changePassword: (data) => request('/auth/password', { method: 'PUT', body: data }),
 };
 
 export const patientApi = {
@@ -26,7 +29,20 @@ export const appointmentApi = {
   setStatus: (id, status) => request(`/appointments/${id}/status`, { method: 'PATCH', body: { status } }),
   cancel: (id) => request(`/appointments/${id}/cancel`, { method: 'PATCH' }),
   remove: (id) => request(`/appointments/${id}`, { method: 'DELETE' }),
+  treatments: (id) => request(`/appointments/${id}/treatments`),
+  addTreatment: (id, data) => request(`/appointments/${id}/treatments`, { method: 'POST', body: data }),
+  removeTreatment: (id, tid) => request(`/appointments/${id}/treatments/${tid}`, { method: 'DELETE' }),
 };
+
+export const invoiceApi = {
+  list: (filters) => request(`/invoices${qs(filters)}`),
+  get: (id) => request(`/invoices/${id}`),
+  create: (data) => request('/invoices', { method: 'POST', body: data }),
+  pay: (id, data) => request(`/invoices/${id}/payments`, { method: 'POST', body: data }),
+  remove: (id) => request(`/invoices/${id}`, { method: 'DELETE' }),
+};
+
+export const reportApi = { get: (range) => request(`/reports${qs(range)}`) };
 
 export const dashboardApi = { stats: () => request('/dashboard/stats') };
 
