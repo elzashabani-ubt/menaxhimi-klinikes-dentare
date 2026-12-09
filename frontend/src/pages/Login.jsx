@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import AuthShell from '../components/AuthShell.jsx';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const from = useLocation().state?.from;
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -16,6 +18,7 @@ export default function Login() {
     setBusy(true);
     try {
       const user = await login(form.email, form.password);
+      toast(`Mirë se u ktheve, ${user.full_name}!`);
       navigate(from || (user.role === 'patient' ? '/app/appointments' : '/app'));
     } catch (err) {
       setError(err.message);

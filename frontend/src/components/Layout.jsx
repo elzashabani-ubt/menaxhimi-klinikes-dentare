@@ -5,8 +5,9 @@ import { ROLE_LABEL } from '../utils.js';
 const MENUS = {
   admin: [
     { section: null, items: [['/app', '📊', 'Paneli', true]] },
-    { section: 'ADMINISTRIMI', items: [['/app/users', '👥', 'Përdoruesit'], ['/app/services', '🦷', 'Shërbimet'], ['/app/inventory', '📦', 'Inventari'], ['/app/reviews', '⭐', 'Vlerësimet'], ['/app/messages', '✉️', 'Mesazhet']] },
+    { section: 'ADMINISTRIMI', items: [['/app/reports', '📈', 'Raportet'], ['/app/users', '👥', 'Përdoruesit'], ['/app/services', '🦷', 'Shërbimet'], ['/app/inventory', '📦', 'Inventari'], ['/app/reviews', '⭐', 'Vlerësimet'], ['/app/messages', '✉️', 'Mesazhet']] },
     { section: 'KLINIKA', items: [['/app/patients', '🧑‍🤝‍🧑', 'Pacientët'], ['/app/appointments', '📅', 'Terminet']] },
+    { section: 'PËRMBAJTJA E FAQES', items: [['/app/settings', '⚙️', 'Cilësimet'], ['/app/equipment', '🛠', 'Pajisjet'], ['/app/faq', '❓', 'FAQ']] },
   ],
   receptionist: [
     { section: null, items: [['/app', '📊', 'Paneli', true]] },
@@ -43,6 +44,7 @@ export default function Layout() {
           ))}
         </nav>
         <div className="side-bottom">
+          <NavLink to="/app/profile">👤 Profili im</NavLink>
           <Link to="/">🌐 Faqja publike</Link>
           <a href="#logout" onClick={(e) => { e.preventDefault(); logout(); navigate('/login'); }}>↩ Dil</a>
         </div>
@@ -50,7 +52,7 @@ export default function Layout() {
       <div className="main">
         <header className="topbar">
           <div>
-            <h3>{user.role === 'patient' ? 'Llogaria ime' : `${ROLE_LABEL[user.role]} Console`}</h3>
+            <h3>{user.role === 'patient' ? 'Llogaria ime' : `Paneli i ${user.role === 'admin' ? 'administratorit' : 'stafit'}`}</h3>
             <small>{user.role === 'patient' ? 'Menaxho vizitat e tua' : 'Kontroll i plotë i klinikës'}</small>
           </div>
           <div className="avatar-box">
