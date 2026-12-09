@@ -40,3 +40,26 @@ exports.totals = async () => {
   );
   return row;
 };
+
+exports.revenueMonthly = async () => {
+  const [rows] = await db.query(
+    `SELECT DATE_FORMAT(a.appointment_date, '%Y-%m') AS ym, SUM(s.price) AS count
+     FROM appointments a JOIN services s ON s.id = a.service_id
+     WHERE a.status = 'completed' GROUP BY ym ORDER BY ym`);
+  return rows;
+};
+
+exports.patientsMonthly = async () => {
+  const [rows] = await db.query(
+    `SELECT DATE_FORMAT(created_at, '%Y-%m') AS ym, COUNT(*) AS count FROM patients GROUP BY ym ORDER BY ym`);
+  return rows;
+};
+
+exports.money = async () => {
+  const [[row]] = await db.query(
+    `SELECT COALESCE(SUM(IF(a.status = 'completed', s.price, 0)), 0) AS revenue,
+       COALESCE(SUM(IF(a.status IN ('pending','confirmed'), s.price, 0)), 0) AS expected,
+       COALESCE(SUM(a.status = 'completed'), 0) AS treatments
+     FROM appointments a LEFT JOIN services s ON s.id = a.service_id`);
+  return row;
+};
