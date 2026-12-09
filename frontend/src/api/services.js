@@ -14,6 +14,7 @@ export const authApi = {
 export const patientApi = {
   list: (search = '') => request(`/patients${qs({ search })}`),
   create: (data) => request('/patients', { method: 'POST', body: data }),
+  update: (id, data) => request(`/patients/${id}`, { method: 'PUT', body: data }),
   remove: (id) => request(`/patients/${id}`, { method: 'DELETE' }),
 };
 
@@ -63,4 +64,30 @@ export const contactApi = {
   send: (data) => request('/contact', { method: 'POST', body: data }),
   list: () => request('/contact'),
   remove: (id) => request(`/contact/${id}`, { method: 'DELETE' }),
+};
+
+export const settingsApi = {
+  get: () => request('/settings'),
+  update: (data) => request('/settings', { method: 'PUT', body: data }),
+};
+
+export const equipmentApi = {
+  list: () => request('/equipment'),
+  listAll: () => request('/equipment/manage'),
+  create: (data) => request('/equipment', { method: 'POST', body: data }),
+  update: (id, data) => request(`/equipment/${id}`, { method: 'PUT', body: data }),
+  remove: (id) => request(`/equipment/${id}`, { method: 'DELETE' }),
+};
+
+export const faqApi = {
+  list: () => request('/faqs'),
+  listAll: () => request('/faqs/manage'),
+  create: (data) => request('/faqs', { method: 'POST', body: data }),
+  update: (id, data) => request(`/faqs/${id}`, { method: 'PUT', body: data }),
+  remove: (id) => request(`/faqs/${id}`, { method: 'DELETE' }),
+};
+
+export const publicApi = {
+  stats: () => request('/public/stats'),
+  team: () => request('/public/team'),
 };
