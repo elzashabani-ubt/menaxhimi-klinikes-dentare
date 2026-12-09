@@ -49,3 +49,48 @@ exports.register = async ({ full_name, email, password, role }) => {
 };
 
 exports.getDentists = () => userRepo.findDentists();
+
+const publicUser = (u) => ({
+  id: u.id, full_name: u.full_name, email: u.email, role: u.role, phone: u.phone,
+  specialty: u.specialty, bio: u.bio, photo_url: u.photo_url,
+});
+
+exports.me = async (id) => {
+  const u = await userRepo.findById(id);
+  if (!u) throw new AppError('Perdoruesi nuk u gjet', 404);
+  return publicUser(u);
+};
+
+exports.updateMe = async (id, data) => {
+  const u = await userRepo.findById(id);
+  if (!u) throw new AppError('Perdoruesi nuk u gjet', 404);
+  const full_name = String(data.full_name || '').trim();
+  const email = String(data.email || '').trim();
+  if (!full_name || !email) throw new AppError('Emri dhe email-i jane te detyrueshem', 400);
+  if (!EMAIL_RE.test(email)) throw new AppError('Email i pavlefshem', 400);
+  if (email.toLowerCase() !== u.email.toLowerCase() && (await userRepo.findByEmail(email))) {
+    throw new AppError('Ky email ekziston tashme', 409);
+  }
+  await userRepo.updateProfile(id, {
+    full_name, email, phone: data.phone,
+    // fushat e profilit publik ndryshohen vetem nga dentistet
+    specialty: u.role === 'dentist' ? data.specialty : u.specialty,
+    bio: u.role === 'dentist' ? data.bio : u.bio,
+    photo_url: u.role === 'dentist' ? data.photo_url : u.photo_url,
+  });
+  if (u.role === 'patient') {
+    const [first, ...rest] = full_name.split(/\s+/);
+    await patientRepo.updateContact(id, { first_name: first, last_name: rest.join(' ') || first, phone: data.phone, email });
+  }
+  return exports.me(id);
+};
+
+exports.changePassword = async (id, { current_password, new_password }) => {
+  const u = await userRepo.findWithHash(id);
+  if (!u) throw new AppError('Perdoruesi nuk u gjet', 404);
+  if (!current_password || !(await bcrypt.compare(current_password, u.password_hash))) {
+    throw new AppError('Fjalekalimi aktual eshte i gabuar', 400);
+  }
+  if (!new_password || new_password.length < 8) throw new AppError('Fjalekalimi i ri duhet te kete se paku 8 karaktere', 400);
+  await userRepo.setPassword(id, await bcrypt.hash(new_password, 10));
+};

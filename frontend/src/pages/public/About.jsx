@@ -1,3 +1,8 @@
+import { useSite } from '../../context/SiteContext.jsx';
+import StatsStrip from '../../components/StatsStrip.jsx';
+import TeamSection from '../../components/TeamSection.jsx';
+import Reveal from '../../components/Reveal.jsx';
+
 const features = [
   { icon: '🏅', title: 'Ekspertë të certifikuar', text: 'Dentistë shumë të kualifikuar' },
   { icon: '💙', title: 'Kujdes pa dhimbje', text: 'Metoda të buta dhe moderne' },
@@ -6,28 +11,35 @@ const features = [
 ];
 
 export default function About() {
+  const { settings: s } = useSite();
   return (
-    <section className="section about">
-      <div className="about-grid">
-        <div className="about-img">🦷</div>
-        <div>
-          <p className="eyebrow">RRETH NESH</p>
-          <h2>Një klinikë e ndërtuar rreth <span className="accent">teje</span></h2>
-          <p className="sub left">
-            Nga pastrimet rutinë deri te procedurat e avancuara, ekipi ynë i dentistëve me përvojë përdor pajisje moderne
-            në një ambient të qetë dhe mikpritës.
-          </p>
-          <div className="feature-grid">
-            {features.map((f) => (
-              <div className="site-card" key={f.title}>
-                <div className="icon">{f.icon}</div>
-                <h4>{f.title}</h4>
-                <p>{f.text}</p>
+    <>
+      <section className="section about">
+        <div className="about-grid">
+          <Reveal>
+            <div className="about-img">
+              🦷
+              {s.about_image && <img src={s.about_image} alt={s.clinic_name} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+            </div>
+          </Reveal>
+          <Reveal delay={100}>
+            <div>
+              <p className="eyebrow">RRETH NESH</p>
+              <h2>{s.about_title}</h2>
+              <p className="sub left pre">{s.about_text}</p>
+              <div className="feature-grid">
+                {features.map((f) => (
+                  <div className="site-card" key={f.title}>
+                    <div className="icon">{f.icon}</div><h4>{f.title}</h4><p>{f.text}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          </Reveal>
         </div>
-      </div>
-    </section>
+      </section>
+      <StatsStrip />
+      <TeamSection alt />
+    </>
   );
 }

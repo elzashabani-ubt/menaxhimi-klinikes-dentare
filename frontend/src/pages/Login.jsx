@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
 import AuthShell from '../components/AuthShell.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 export default function Login() {
   const { login } = useAuth();

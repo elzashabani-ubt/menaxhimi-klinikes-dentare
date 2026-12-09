@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { contactApi } from '../../api/services.js';
-
-const info = [
-  { icon: '📍', title: 'Vizitoni', text: 'Podujevë, Kosovë' },
-  { icon: '📞', title: 'Telefononi', text: '+383 44 000 000' },
-  { icon: '✉️', title: 'Email', text: 'info@dentacare.com' },
-  { icon: '🕘', title: 'Orari', text: 'Hënë–Shtunë · 08:00 – 20:00' },
-];
+import { useSite } from '../../context/SiteContext.jsx';
 
 export default function Contact() {
+  const { settings: s } = useSite();
   const empty = { name: '', email: '', subject: '', message: '' };
   const [form, setForm] = useState(empty);
   const [error, setError] = useState('');
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const info = [
+    { icon: '📍', title: 'Vizitoni', text: s.address },
+    { icon: '📞', title: 'Telefononi', text: s.phone },
+    { icon: '✉️', title: 'Email', text: s.email },
+    { icon: '🕘', title: 'Orari', text: s.hours },
+  ];
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -36,6 +38,7 @@ export default function Contact() {
         <h1>Na kontaktoni</h1>
         <p className="sub">Kemi kënaqësi të përgjigjemi për çdo pyetje.</p>
       </section>
+
       <section className="section tight contact-grid">
         <div className="info-col">
           {info.map((i) => (
@@ -57,6 +60,11 @@ export default function Contact() {
           <label className="field"><span>Mesazhi</span><textarea rows="5" value={form.message} onChange={set('message')} required /></label>
           <button type="submit" disabled={busy}>{busy ? 'Duke dërguar...' : '✈ Dërgo mesazhin'}</button>
         </form>
+      </section>
+
+      <section className="map-wrap">
+        <iframe title="Harta" loading="lazy"
+          src={`https://www.google.com/maps?q=${encodeURIComponent(s.map_query || s.address)}&output=embed`} />
       </section>
     </>
   );

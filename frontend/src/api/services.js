@@ -9,11 +9,15 @@ export const authApi = {
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
   signup: (data) => request('/auth/signup', { method: 'POST', body: data }),
   dentists: () => request('/auth/dentists'),
+  me: () => request('/auth/me'),
+  updateMe: (data) => request('/auth/me', { method: 'PUT', body: data }),
+  changePassword: (data) => request('/auth/password', { method: 'PUT', body: data }),
 };
 
 export const patientApi = {
   list: (search = '') => request(`/patients${qs({ search })}`),
   create: (data) => request('/patients', { method: 'POST', body: data }),
+  update: (id, data) => request(`/patients/${id}`, { method: 'PUT', body: data }),
   remove: (id) => request(`/patients/${id}`, { method: 'DELETE' }),
 };
 
@@ -25,7 +29,20 @@ export const appointmentApi = {
   setStatus: (id, status) => request(`/appointments/${id}/status`, { method: 'PATCH', body: { status } }),
   cancel: (id) => request(`/appointments/${id}/cancel`, { method: 'PATCH' }),
   remove: (id) => request(`/appointments/${id}`, { method: 'DELETE' }),
+  treatments: (id) => request(`/appointments/${id}/treatments`),
+  addTreatment: (id, data) => request(`/appointments/${id}/treatments`, { method: 'POST', body: data }),
+  removeTreatment: (id, tid) => request(`/appointments/${id}/treatments/${tid}`, { method: 'DELETE' }),
 };
+
+export const invoiceApi = {
+  list: (filters) => request(`/invoices${qs(filters)}`),
+  get: (id) => request(`/invoices/${id}`),
+  create: (data) => request('/invoices', { method: 'POST', body: data }),
+  pay: (id, data) => request(`/invoices/${id}/payments`, { method: 'POST', body: data }),
+  remove: (id) => request(`/invoices/${id}`, { method: 'DELETE' }),
+};
+
+export const reportApi = { get: (range) => request(`/reports${qs(range)}`) };
 
 export const dashboardApi = { stats: () => request('/dashboard/stats') };
 
@@ -63,4 +80,30 @@ export const contactApi = {
   send: (data) => request('/contact', { method: 'POST', body: data }),
   list: () => request('/contact'),
   remove: (id) => request(`/contact/${id}`, { method: 'DELETE' }),
+};
+
+export const settingsApi = {
+  get: () => request('/settings'),
+  update: (data) => request('/settings', { method: 'PUT', body: data }),
+};
+
+export const equipmentApi = {
+  list: () => request('/equipment'),
+  listAll: () => request('/equipment/manage'),
+  create: (data) => request('/equipment', { method: 'POST', body: data }),
+  update: (id, data) => request(`/equipment/${id}`, { method: 'PUT', body: data }),
+  remove: (id) => request(`/equipment/${id}`, { method: 'DELETE' }),
+};
+
+export const faqApi = {
+  list: () => request('/faqs'),
+  listAll: () => request('/faqs/manage'),
+  create: (data) => request('/faqs', { method: 'POST', body: data }),
+  update: (id, data) => request(`/faqs/${id}`, { method: 'PUT', body: data }),
+  remove: (id) => request(`/faqs/${id}`, { method: 'DELETE' }),
+};
+
+export const publicApi = {
+  stats: () => request('/public/stats'),
+  team: () => request('/public/team'),
 };

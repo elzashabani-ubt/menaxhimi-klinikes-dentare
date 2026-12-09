@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { appointmentApi, patientApi, serviceApi, authApi } from '../api/services.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import Icon from '../components/Icon.jsx';
 import { STATUS, fmtDateTime, toApiDate, riskLevel } from '../utils.js';
 
 export default function Appointments() {
@@ -89,7 +90,7 @@ export default function Appointments() {
             <option value="">Të gjitha statuset</option>
             {Object.entries(STATUS).map(([v, s]) => <option key={v} value={v}>{s.label}</option>)}
           </select>
-          {canCreate && <button onClick={() => setShowForm(!showForm)}>{showForm ? '✕ Mbyll' : '＋ Termin i ri'}</button>}
+          {canCreate && <button onClick={() => setShowForm(!showForm)}>{showForm ? 'Mbyll' : 'Termin i ri'}</button>}
         </div>
 
         <div className="table-wrap">
@@ -107,9 +108,9 @@ export default function Appointments() {
                   {!isPatient && <td>{a.risk != null ? <span className={`risk ${riskLevel(a.risk)}`}>{a.risk}%</span> : '—'}</td>}
                   <td><span className={`badge ${a.status}`}>{STATUS[a.status].label}</span></td>
                   <td className="row-actions">
-                    <Link className="btn-sm" to={`/app/appointments/${a.id}`}>👁</Link>
+                    <Link className="btn-sm" to={`/app/appointments/${a.id}`} title="Shiko" aria-label="Shiko"><Icon name="eye" size={16} /></Link>
                     {isPatient && ['pending', 'confirmed'].includes(a.status) && <button className="danger" onClick={() => cancel(a.id)}>Anulo</button>}
-                    {user.role === 'admin' && <button className="danger" onClick={() => remove(a.id)}>🗑</button>}
+                    {user.role === 'admin' && <button className="icon-btn danger" onClick={() => remove(a.id)} title="Fshij" aria-label="Fshij"><Icon name="trash" size={16} /></button>}
                   </td>
                 </tr>
               ))}
