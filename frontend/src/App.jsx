@@ -19,6 +19,12 @@ import ServicesAdmin from './pages/admin/ServicesAdmin.jsx';
 import InventoryAdmin from './pages/admin/InventoryAdmin.jsx';
 import ReviewsAdmin from './pages/admin/ReviewsAdmin.jsx';
 import MessagesAdmin from './pages/admin/MessagesAdmin.jsx';
+import SettingsAdmin from './pages/admin/SettingsAdmin.jsx';
+import EquipmentAdmin from './pages/admin/EquipmentAdmin.jsx';
+import FaqAdmin from './pages/admin/FaqAdmin.jsx';
+
+import Reports from './pages/admin/Reports.jsx';
+import Profile from './pages/Profile.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
@@ -52,6 +58,8 @@ export default function App() {
 
       <Route path="/app" element={<Protected><Layout /></Protected>}>
         <Route index element={<AppHome />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="reports" element={<Roles allow={['admin']}><Reports /></Roles>} />
         <Route path="appointments" element={<Appointments />} />
         <Route path="appointments/:id" element={<AppointmentDetail />} />
         <Route path="patients" element={<Roles allow={STAFF}><Patients /></Roles>} />
@@ -60,6 +68,9 @@ export default function App() {
         <Route path="inventory" element={<Roles allow={['admin', 'receptionist']}><InventoryAdmin /></Roles>} />
         <Route path="reviews" element={<Roles allow={['admin']}><ReviewsAdmin /></Roles>} />
         <Route path="messages" element={<Roles allow={['admin']}><MessagesAdmin /></Roles>} />
+        <Route path="settings" element={<Roles allow={['admin']}><SettingsAdmin /></Roles>} />
+        <Route path="equipment" element={<Roles allow={['admin']}><EquipmentAdmin /></Roles>} />
+        <Route path="faq" element={<Roles allow={['admin']}><FaqAdmin /></Roles>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,7 +4,8 @@ import { dashboardApi } from '../api/services.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import DonutChart from '../components/DonutChart.jsx';
 import BarChart from '../components/BarChart.jsx';
-import { STATUS, fmtDateTime } from '../utils.js';
+import LineChart, { series } from '../components/LineChart.jsx';
+import { STATUS, fmtDateTime, fmtMoney } from '../utils.js';
 
 const MONTHS = ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gus', 'Sht', 'Tet', 'Nën', 'Dhj'];
 
@@ -23,9 +24,16 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => { dashboardApi.stats().then(setStats).catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    const load = () => dashboardApi.stats()
+      .then((s) => { if (s) { setStats(s); setError(''); } })
+      .catch((e) => setError(e.message));
+    load();
+    const timer = setInterval(load, 30000); // rifreskim live çdo 30 sekonda
+    return () => clearInterval(timer);
+  }, []);
 
-  if (error) return <p className="error">{error}</p>;
+  if (error && !stats) return <p className="error">{error}</p>;
   if (!stats) return <p>Duke ngarkuar...</p>;
 
   const t = stats.totals;
@@ -43,6 +51,8 @@ export default function Dashboard() {
         <p>Performanca live e pacientëve, terminëve, stafit dhe operacioneve.</p>
         <div className="hero-actions">
           {isAdmin && <Link to="/app/users">＋ Shto përdorues</Link>}
+          {isAdmin && <Link to="/app/reports">📈 Raportet</Link>}
+          {isAdmin && <Link to="/app/services">🦷 Shërbimet</Link>}
           <Link to="/app/appointments">📅 Terminet</Link>
           <Link to="/app/patients">🧑‍🤝‍🧑 Pacientët</Link>
         </div>
@@ -51,8 +61,14 @@ export default function Dashboard() {
       <div className="stat-grid">
         <div className="stat"><div><small>PACIENTË GJITHSEJ</small><b>{t.patients}</b></div><span>🧑‍🤝‍🧑</span></div>
         <div className="stat"><div><small>TERMINE</small><b>{t.appointments}</b><em>{t.today} sot</em></div><span>📅</span></div>
-        <div className="stat"><div><small>STAFI</small><b>{t.staff}</b><em>{t.dentists} dentistë</em></div><span>👥</span></div>
+        {isAdmin && <div className="stat"><div><small>TË ARDHURA</small><b>{fmtMoney(stats.money.revenue)}</b><em>{fmtMoney(stats.money.expected)} të pritura</em></div><span>💶</span></div>}
+        <div className="stat"><div><small>TRAJTIME</small><b>{stats.money.treatments}</b><em>{t.dentists} dentistë</em></div><span>🩺</span></div>
         <div className="stat"><div><small>STOK I ULËT</small><b className={t.low_stock ? 'warn' : ''}>{t.low_stock}</b><em>nga {t.inventory} artikuj</em></div><span>📦</span></div>
+      </div>
+
+      <div className="trend-grid">
+        {isAdmin && <div className="card"><h4>Trendi i të ardhurave (€)</h4><LineChart data={series(stats.revenue)} /></div>}
+        <div className="card"><h4>Rritja e pacientëve</h4><LineChart data={series(stats.growth, true)} /></div>
       </div>
 
       <div className="chart-grid">
@@ -69,6 +85,7 @@ export default function Dashboard() {
             <Link to="/app/services" className="manage-card"><span>🦷</span><b>Shërbimet</b><small>{t.services} regjistra</small></Link>
             <Link to="/app/inventory" className="manage-card"><span>📦</span><b>Inventari</b><small>{t.inventory} regjistra</small></Link>
             <Link to="/app/reviews" className="manage-card"><span>⭐</span><b>Vlerësimet</b><small>{t.reviews} regjistra</small></Link>
+            <Link to="/app/settings" className="manage-card"><span>⚙️</span><b>Cilësimet e faqes</b><small>Tekste, kontakt, orar</small></Link>
             <Link to="/app/messages" className="manage-card"><span>✉️</span><b>Mesazhet</b><small>{t.messages} mesazhe</small></Link>
           </div>
         </>
@@ -83,7 +100,7 @@ export default function Dashboard() {
               {stats.recent.map((a) => (
                 <tr key={a.id}>
                   <td>{a.patient_name}</td><td>{a.dentist_name}</td><td>{fmtDateTime(a.appointment_date)}</td>
-                  <td><span className={`badge ${a.status}`}>{STATUS[a.status].label}</span></td>
+                  <td><span className={`badge ${a.status}`}>{STATUS[a.status]?.label || a.status}</span></td>
                 </tr>
               ))}
               {stats.recent.length === 0 && <tr><td colSpan="4" className="muted">Nuk ka termine ende</td></tr>}
