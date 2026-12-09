@@ -1,50 +1,153 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { reviewApi } from '../../api/services.js';
+import { equipmentApi, faqApi, reviewApi, serviceApi } from '../../api/services.js';
+import { useSite } from '../../context/SiteContext.jsx';
+import Reveal from '../../components/Reveal.jsx';
+import StatsStrip from '../../components/StatsStrip.jsx';
+import TeamSection from '../../components/TeamSection.jsx';
+import ServiceCard from '../../components/ServiceCard.jsx';
 
-const services = [
-  { icon: '✧', title: 'Kontroll & konsultë', text: 'Kontroll i plotë dhe plan trajtimi i përshtatur për ty.' },
-  { icon: '◈', title: 'Estetikë dentare', text: 'Përmirëso pamjen e buzëqeshjes me trajtime estetike.' },
-  { icon: '⌁', title: 'Implantologji', text: 'Zgjidhje moderne për zëvendësimin e dhëmbëve.' },
-  { icon: '✳', title: 'Ortodonci', text: 'Dhëmbë të drejtë dhe kafshim i harmonizuar.' },
+const why = [
+  { icon: '🏅', title: 'Ekspertë të certifikuar', text: 'Dentistë me përvojë dhe trajnim të vazhdueshëm.' },
+  { icon: '💙', title: 'Kujdes pa dhimbje', text: 'Metoda të buta dhe anestezi moderne.' },
+  { icon: '🕒', title: 'Orar fleksibël', text: 'Termine edhe në mbrëmje dhe të shtunave.' },
+  { icon: '💶', title: 'Çmime transparente', text: 'E di koston para se të rezervosh.' },
 ];
-const benefits = [
-  ['01', 'Përkujdesje personale', 'Çdo pacient trajtohet me vëmendje dhe plan individual.'],
-  ['02', 'Teknologji moderne', 'Pajisje bashkëkohore për diagnostikim dhe trajtim të saktë.'],
-  ['03', 'Ambient i qetë', 'Kujdesemi që çdo vizitë të jetë sa më komode.'],
-];
-const faqs = [
-  ['Si mund të rezervoj një termin?', 'Kliko te “Rezervo termin”, krijo llogarinë dhe zgjidh shërbimin, dentistin dhe kohën e përshtatshme.'],
-  ['A mund t’i shoh çmimet e shërbimeve?', 'Po. Në faqen Shërbimet mund të shohësh trajtimet dhe çmimet e publikuara nga klinika.'],
-  ['Si mund ta anuloj terminin?', 'Hyr në llogarinë tënde dhe hap listën “Terminet e mia” për të menaxhuar rezervimin.'],
+
+const steps = [
+  { n: 1, title: 'Regjistrohu', text: 'Krijo llogarinë tënde falas në pak sekonda.' },
+  { n: 2, title: 'Zgjidh shërbimin', text: 'Shiko çmimet dhe kohëzgjatjen, pastaj rezervo.' },
+  { n: 3, title: 'Vjen në klinikë', text: 'Ne të presim, ti merr trajtimin që të duhet.' },
 ];
 
 export default function Home() {
+  const { settings: s } = useSite();
+  const [services, setServices] = useState([]);
+  const [equipment, setEquipment] = useState([]);
   const [reviews, setReviews] = useState([]);
-  const [activeFaq, setActiveFaq] = useState(0);
-  useEffect(() => { reviewApi.publicList().then(setReviews).catch(() => {}); }, []);
-  return <>
-    <section className="hero hero-premium"><div className="hero-content">
-      <div className="hero-kicker"><span /> KLINIKË DENTARE · PODUJEVË</div>
-      <h1>Buzëqeshja jote<br />meriton <em>kujdesin më të mirë.</em></h1>
-      <p>Kombinojmë përvojën profesionale me teknologjinë moderne për kujdes dentar të sigurt, të rehatshëm dhe të personalizuar.</p>
-      <div className="hero-cta"><Link to="/signup" className="btn btn-large">Rezervo një termin ↗</Link><Link to="/services" className="hero-text-link">Shiko shërbimet <span>→</span></Link></div>
-      <div className="hero-proof"><div className="proof-avatars"><span>☺</span><span>✦</span><span>♡</span></div><div><b>Kujdes me përkushtim</b><small>Çdo buzëqeshje ka rëndësi</small></div></div>
-    </div><div className="hero-visual"><div className="hero-photo" role="img" aria-label="Ambient modern i klinikës dentare"/><div className="floating-note"><span>✦</span><div><b>Kujdes i personalizuar</b><small>Ti je prioriteti ynë</small></div></div><div className="hero-stamp">YOUR<br/><b>SMILE</b><br/>MATTERS</div></div>
-    <div className="hero-bottom-line"><span>01 / 03</span><span>KUJDES QË NDIHET. REZULTATE QË SHIHEN.</span><span>SCROLL ↓</span></div></section>
+  const [faqs, setFaqs] = useState([]);
 
-    <section className="trust-row"><div><b>✦</b><span><strong>Kujdes profesional</strong><small>Qasje e përkushtuar</small></span></div><div><b>◈</b><span><strong>Teknologji moderne</strong><small>Pajisje bashkëkohore</small></span></div><div><b>♡</b><span><strong>Komoditeti yt</strong><small>Ambient mikpritës</small></span></div><div><b>✓</b><span><strong>Transparencë</strong><small>Informacion i qartë</small></span></div></section>
+  useEffect(() => {
+    serviceApi.list().then((x) => setServices(x.slice(0, 6))).catch(() => {});
+    equipmentApi.list().then(setEquipment).catch(() => {});
+    reviewApi.publicList().then(setReviews).catch(() => {});
+    faqApi.list().then(setFaqs).catch(() => {});
+  }, []);
 
-    <section className="section home-services"><div className="section-heading"><div><p className="eyebrow">ÇFARË OFROJMË</p><h2>Kujdes i plotë për<br/><em>buzëqeshjen tënde.</em></h2></div><div><p className="sub left">Nga kontrollet rutinë deri te trajtimet estetike, këtu gjen kujdesin që të përshtatet.</p><Link to="/services" className="under-link">Të gjitha shërbimet ↗</Link></div></div>
-      <div className="cards home-service-grid">{services.map((s, i) => <article className="home-service-card" key={s.title}><div className="service-number">0{i + 1}</div><div className="home-service-icon">{s.icon}</div><h3>{s.title}</h3><p>{s.text}</p><Link to="/services">Mëso më shumë ↗</Link></article>)}</div>
-    </section>
+  return (
+    <>
+      <section className={`hero ${s.hero_image ? 'has-img' : ''}`}
+        style={s.hero_image ? { backgroundImage: `linear-gradient(rgba(15,23,42,.55), rgba(15,23,42,.55)), url(${s.hero_image})` } : undefined}>
+        <p className="eyebrow">{s.hero_eyebrow}</p>
+        <h1 className="pre">{s.hero_title}</h1>
+        <p className="hero-sub">{s.hero_subtitle}</p>
+        <div className="hero-cta">
+          <Link to="/services" className="btn">Rezervo termin</Link>
+          <Link to="/about" className="btn-outline">Mëso më shumë</Link>
+        </div>
+      </section>
 
-    <section className="section about-band"><div className="about-band-image"><div className="image-caption"><b>KUJDES QË NGA HAPI I PARË</b><span>Një arsye më shumë për të buzëqeshur.</span></div></div><div className="about-band-copy"><p className="eyebrow">PSE DENTACARE?</p><h2>Jo vetëm trajtim.<br/><em>Një përvojë më e mirë.</em></h2><p className="sub left">Besojmë se kujdesi dentar fillon duke të dëgjuar. Prandaj krijojmë një plan të qartë dhe të përshtatur për nevojat e tua.</p><div className="benefit-list">{benefits.map(([n, title, text]) => <div key={n}><span>{n}</span><div><b>{title}</b><p>{text}</p></div></div>)}</div><Link to="/about" className="btn">Njih klinikën tonë ↗</Link></div></section>
+      <StatsStrip />
 
-    {reviews.length > 0 && <section className="section review-section"><p className="eyebrow">FJALËT TUAJA</p><h2>Buzëqeshje të kënaqura,<br/><em>besim i ndërtuar.</em></h2><p className="sub">Përvojat e pacientëve tanë na motivojnë çdo ditë.</p><div className="cards review-cards">{reviews.slice(0, 3).map((r) => <article className="review-card" key={r.id}><div className="stars">{'★'.repeat(r.rating)}</div><p>“{r.comment || 'Përvojë shumë e mirë!'}”</p><div className="review-author"><span>{(r.patient_name || 'P').charAt(0)}</span><div><b>{r.patient_name}</b><small>Pacient · {r.dentist_name}</small></div></div></article>)}</div></section>}
+      <section className="section">
+        <Reveal>
+          <p className="eyebrow">PSE NE</p>
+          <h2>Kujdes që mund t'i besosh</h2>
+        </Reveal>
+        <div className="cards four">
+          {why.map((w, i) => (
+            <Reveal key={w.title} delay={i * 80}>
+              <div className="site-card"><div className="icon">{w.icon}</div><h4>{w.title}</h4><p>{w.text}</p></div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
 
-    <section className="section faq-section"><div><p className="eyebrow">PYETJE TË SHPESHTA</p><h2>Ke ndonjë<br/><em>pyetje?</em></h2><p className="sub left">Këtu janë disa përgjigje që mund të të ndihmojnë para vizitës.</p><Link to="/contact" className="under-link">Na pyet diçka tjetër ↗</Link></div><div className="faq-list">{faqs.map(([q, a], i) => <button className={`faq-item ${activeFaq === i ? 'active' : ''}`} key={q} onClick={() => setActiveFaq(activeFaq === i ? -1 : i)}><span className="faq-question"><b>{q}</b><i>{activeFaq === i ? '−' : '+'}</i></span>{activeFaq === i && <span className="faq-answer">{a}</span>}</button>)}</div></section>
+      {services.length > 0 && (
+        <section className="section alt">
+          <p className="eyebrow">SHËRBIMET TONA</p>
+          <h2>Trajtimet më të kërkuara</h2>
+          <div className="cards">
+            {services.map((sv, i) => <Reveal key={sv.id} delay={i * 60}><ServiceCard s={sv} /></Reveal>)}
+          </div>
+          <p style={{ marginTop: 28 }}><Link to="/services" className="btn-outline">Të gjitha shërbimet →</Link></p>
+        </section>
+      )}
 
-    <section className="section final-cta"><div><p className="eyebrow">HAPI I RADHËS</p><h2>Koha për t’i dhënë<br/>prioritet <em>buzëqeshjes.</em></h2><p>Rezervo vizitën tënde online. Është më e lehtë se kurrë.</p><Link to="/signup" className="btn btn-large">Fillo tani ↗</Link></div><div className="cta-decoration">✳</div></section>
-  </>;
+      {equipment.length > 0 && (
+        <section className="section">
+          <p className="eyebrow">TEKNOLOGJI MODERNE</p>
+          <h2>Pajisje moderne për kujdes të saktë</h2>
+          <p className="sub">Investojmë në makineritë më të reja që trajtimi të jetë më i shpejtë, më i sigurt dhe pa dhimbje.</p>
+          <div className="cards four">
+            {equipment.map((e, i) => (
+              <Reveal key={e.id} delay={i * 80}>
+                <div className="site-card photo">
+                  <div className="photo-box">
+                    {e.icon || '🦷'}
+                    {e.image_url && <img src={e.image_url} alt={e.title} loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />}
+                  </div>
+                  <h4>{e.title}</h4>
+                  <p>{e.description}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="section alt">
+        <p className="eyebrow">SI FUNKSIONON</p>
+        <h2>Rezervo në 3 hapa</h2>
+        <div className="cards steps">
+          {steps.map((st, i) => (
+            <Reveal key={st.n} delay={i * 100}>
+              <div className="step"><div className="step-n">{st.n}</div><h4>{st.title}</h4><p>{st.text}</p></div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <TeamSection />
+
+      {reviews.length > 0 && (
+        <section className="section alt">
+          <p className="eyebrow">VLERËSIMET</p>
+          <h2>Çfarë thonë pacientët tanë</h2>
+          <div className="cards">
+            {reviews.map((r, i) => (
+              <Reveal key={r.id} delay={i * 60}>
+                <div className="site-card">
+                  <div className="stars">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</div>
+                  <p className="quote">“{r.comment || 'Përvojë shumë e mirë!'}”</p>
+                  <small>{r.patient_name} · {r.dentist_name}</small>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {faqs.length > 0 && (
+        <section className="section">
+          <p className="eyebrow">PYETJE TË SHPESHTA</p>
+          <h2>Keni pyetje? Kemi përgjigje</h2>
+          <div className="faq">
+            {faqs.map((f) => (
+              <details key={f.id} className="faq-item">
+                <summary>{f.question}</summary>
+                <p>{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="section cta-band">
+        <h2>Gati për vizitën tënde?</h2>
+        <p>Krijo një llogari dhe rezervo termin online për pak minuta.</p>
+        <Link to="/signup" className="btn light">Regjistrohu falas</Link>
+      </section>
+    </>
+  );
 }

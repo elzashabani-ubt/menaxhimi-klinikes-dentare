@@ -1,4 +1,5 @@
 const service = require('../services/appointmentService');
+const treatmentService = require('../services/treatmentService');
 const asyncHandler = require('../utils/asyncHandler');
 
 exports.list = asyncHandler(async (req, res) => {
@@ -11,3 +12,7 @@ exports.update = asyncHandler(async (req, res) => res.json({ success: true, data
 exports.changeStatus = asyncHandler(async (req, res) => res.json({ success: true, data: await service.changeStatus(req.params.id, req.body.status, req.user) }));
 exports.cancel = asyncHandler(async (req, res) => res.json({ success: true, data: await service.cancel(req.params.id, req.user) }));
 exports.remove = asyncHandler(async (req, res) => { await service.remove(req.params.id, req.user); res.status(204).end(); });
+
+exports.treatments = asyncHandler(async (req, res) => res.json({ success: true, data: await treatmentService.list(req.params.id, req.user) }));
+exports.addTreatment = asyncHandler(async (req, res) => res.status(201).json({ success: true, data: await treatmentService.add(req.params.id, req.body, req.user) }));
+exports.removeTreatment = asyncHandler(async (req, res) => res.json({ success: true, data: await treatmentService.remove(req.params.id, req.params.tid, req.user) }));

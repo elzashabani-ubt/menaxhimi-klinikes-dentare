@@ -1,5 +1,7 @@
 const db = require('../config/db');
 
+const PUBLIC_COLS = 'id, full_name, email, phone, role, is_active, specialty, bio, photo_url, created_at';
+
 exports.findByEmail = async (email) => {
   const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
   return rows[0];
@@ -10,33 +12,51 @@ exports.findDentists = async () => {
   return rows;
 };
 
-exports.create = async ({ full_name, email, phone, password_hash, role }) => {
+exports.create = async (u) => {
   const [r] = await db.query(
-    'INSERT INTO users (full_name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)',
-    [full_name, email, phone || null, password_hash, role]
+    `INSERT INTO users (full_name, email, phone, password_hash, role, is_active, specialty, bio, photo_url)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [u.full_name, u.email, u.phone || null, u.password_hash, u.role,
+     u.is_active === undefined ? 1 : u.is_active, u.specialty || null, u.bio || null, u.photo_url || null]
   );
   return r.insertId;
 };
 
 exports.findAll = async () => {
-  const [rows] = await db.query('SELECT id, full_name, email, phone, role, is_active, created_at FROM users ORDER BY created_at DESC');
+  const [rows] = await db.query(`SELECT ${PUBLIC_COLS} FROM users ORDER BY created_at DESC`);
   return rows;
 };
 
 exports.findById = async (id) => {
-  const [rows] = await db.query('SELECT id, full_name, email, phone, role, is_active, created_at FROM users WHERE id = ?', [id]);
+  const [rows] = await db.query(`SELECT ${PUBLIC_COLS} FROM users WHERE id = ?`, [id]);
   return rows[0];
 };
 
-exports.update = async (id, { full_name, email, role, password_hash }) => {
-  if (password_hash) {
-    await db.query('UPDATE users SET full_name=?, email=?, role=?, password_hash=? WHERE id=?',
-      [full_name, email, role, password_hash, id]);
-  } else {
-    await db.query('UPDATE users SET full_name=?, email=?, role=? WHERE id=?', [full_name, email, role, id]);
-  }
+exports.update = async (id, u) => {
+  const sets = ['full_name=?', 'email=?', 'phone=?', 'role=?', 'is_active=?', 'specialty=?', 'bio=?', 'photo_url=?'];
+  const params = [u.full_name, u.email, u.phone || null, u.role, u.is_active,
+                  u.specialty || null, u.bio || null, u.photo_url || null];
+  if (u.password_hash) { sets.push('password_hash=?'); params.push(u.password_hash); }
+  params.push(id);
+  await db.query(`UPDATE users SET ${sets.join(', ')} WHERE id=?`, params);
 };
 
 exports.remove = async (id) => {
   await db.query('DELETE FROM users WHERE id = ?', [id]);
+};
+
+exports.findWithHash = async (id) => {
+  const [rows] = await db.query('SELECT * FROM users WHERE id = ?', [id]);
+  return rows[0];
+};
+
+exports.updateProfile = async (id, u) => {
+  await db.query(
+    'UPDATE users SET full_name=?, email=?, phone=?, specialty=?, bio=?, photo_url=? WHERE id=?',
+    [u.full_name, u.email, u.phone || null, u.specialty || null, u.bio || null, u.photo_url || null, id]
+  );
+};
+
+exports.setPassword = async (id, hash) => {
+  await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, id]);
 };

@@ -4,9 +4,9 @@ exports.findAll = async (search = '') => {
   const like = `%${search}%`;
   const [rows] = await db.query(
     `SELECT * FROM patients
-     WHERE first_name LIKE ? OR last_name LIKE ? OR phone LIKE ?
+     WHERE first_name LIKE ? OR last_name LIKE ? OR phone LIKE ? OR email LIKE ?
      ORDER BY created_at DESC`,
-    [like, like, like]
+    [like, like, like, like]
   );
   return rows;
 };
@@ -33,6 +33,11 @@ exports.update = async (id, p) => {
     [p.first_name, p.last_name, p.date_of_birth || null, p.gender || null, p.phone || null,
      p.email || null, p.address || null, p.medical_notes || null, id]
   );
+};
+
+exports.updateContact = async (userId, { first_name, last_name, phone, email }) => {
+  await db.query('UPDATE patients SET first_name=?, last_name=?, phone=?, email=? WHERE user_id=?',
+    [first_name, last_name, phone || null, email || null, userId]);
 };
 
 exports.remove = async (id) => {

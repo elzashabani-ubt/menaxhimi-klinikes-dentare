@@ -2,6 +2,7 @@ const appointmentRepo = require('../repositories/appointmentRepository');
 const patientRepo = require('../repositories/patientRepository');
 const serviceRepo = require('../repositories/serviceRepository');
 const userRepo = require('../repositories/userRepository');
+const invoiceService = require('./invoiceService');
 const AppError = require('../utils/AppError');
 
 const STATUSES = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
@@ -37,7 +38,10 @@ exports.list = async (user, filters) => {
   return rows.map(decorate);
 };
 
-exports.recent = async () => (await appointmentRepo.findRecent(6)).map(decorate);
+exports.recent = async (user) => {
+  const scope = user ? await scopeFor(user) : {};
+  return (await appointmentRepo.findRecent(6, scope)).map(decorate);
+};
 
 exports.get = async (id, user) => {
   const a = await appointmentRepo.findById(id);
@@ -97,6 +101,7 @@ exports.update = async (id, data, user) => {
     throw new AppError('Dentisti ka tashme nje termin ne kete kohe', 409);
   }
   await appointmentRepo.update(id, merged);
+  if (merged.status === 'completed') await invoiceService.ensureForAppointment(id);
   return exports.get(id, user);
 };
 
@@ -104,6 +109,7 @@ exports.changeStatus = async (id, status, user) => {
   await exports.get(id, user);
   if (!STATUSES.includes(status)) throw new AppError('Statusi i pavlefshem', 400);
   await appointmentRepo.updateStatus(id, status);
+  if (status === 'completed') await invoiceService.ensureForAppointment(id);
   return exports.get(id, user);
 };
 

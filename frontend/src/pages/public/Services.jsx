@@ -1,25 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { serviceApi } from '../../api/services.js';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { fmtMoney } from '../../utils.js';
+import ServiceCard from '../../components/ServiceCard.jsx';
+import Reveal from '../../components/Reveal.jsx';
 
 export default function PublicServices() {
-  const { user } = useAuth();
-  const navigate = useNavigate();
   const [services, setServices] = useState([]);
   const [error, setError] = useState('');
-  const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [q, setQ] = useState('');
+  const [sort, setSort] = useState('name');
 
-  useEffect(() => { serviceApi.list().then(setServices).catch((e) => setError(e.message)).finally(() => setLoading(false)); }, []);
-  const filteredServices = services.filter((s) => `${s.name} ${s.description || ''}`.toLowerCase().includes(query.toLowerCase().trim()));
+  useEffect(() => { serviceApi.list().then(setServices).catch((e) => setError(e.message)); }, []);
 
-  const book = (id) => {
-    const target = `/app/appointments?service=${id}`;
-    if (user) navigate(target);
-    else navigate('/login', { state: { from: target } });
-  };
+  const shown = services
+    .filter((s) => `${s.name} ${s.description || ''}`.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => (sort === 'price' ? a.price - b.price : sort === 'duration' ? a.duration_min - b.duration_min : a.name.localeCompare(b.name)));
 
   return (
     <>
@@ -30,26 +25,20 @@ export default function PublicServices() {
       </section>
 
       <section className="section tight">
-        {error && <p className="error">{error}</p>}
-        <div className="services-toolbar"><div><b>Gjej trajtimin e duhur</b><small>{services.length} shërbime të disponueshme</small></div><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Kërko shërbim..." aria-label="Kërko shërbim" /></div>
-        <div className="cards">
-          {filteredServices.map((s) => (
-            <div className="site-card service" key={s.id}>
-              <div className="service-top">
-                <div className="icon">{s.icon || '🦷'}</div>
-                <span className="chip">⏱ {s.duration_min} min</span>
-              </div>
-              <h4>{s.name}</h4>
-              <p>{s.description}</p>
-              <div className="service-bottom">
-                <div className="price">{fmtMoney(s.price)} <small>/ vizitë</small></div>
-                <button onClick={() => book(s.id)}>Rezervo</button>
-              </div>
-            </div>
-          ))}
+        <div className="filter-bar">
+          <input placeholder="🔍 Kërko shërbim..." value={q} onChange={(e) => setQ(e.target.value)} />
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="name">Rendit: Emri</option>
+            <option value="price">Rendit: Çmimi (nga më i ulëti)</option>
+            <option value="duration">Rendit: Kohëzgjatja</option>
+          </select>
         </div>
-        {loading && <p className="muted">Duke ngarkuar shërbimet...</p>}
-        {!loading && !error && filteredServices.length === 0 && <div className="empty-services"><span>⌕</span><b>Nuk u gjet asnjë shërbim</b><p>Provo të kërkosh me një fjalë tjetër.</p></div>}
+
+        {error && <p className="error">{error}</p>}
+        <div className="cards">
+          {shown.map((s, i) => <Reveal key={s.id} delay={(i % 3) * 70}><ServiceCard s={s} /></Reveal>)}
+        </div>
+        {!error && shown.length === 0 && <p className="muted" style={{ marginTop: 30 }}>Nuk u gjet asnjë shërbim.</p>}
 
         <div className="cost-band">
           <div>

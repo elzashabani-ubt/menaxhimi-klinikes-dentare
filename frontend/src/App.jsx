@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
 import PublicLayout from './components/PublicLayout.jsx';
@@ -22,15 +22,17 @@ import MessagesAdmin from './pages/admin/MessagesAdmin.jsx';
 import SettingsAdmin from './pages/admin/SettingsAdmin.jsx';
 import EquipmentAdmin from './pages/admin/EquipmentAdmin.jsx';
 import FaqAdmin from './pages/admin/FaqAdmin.jsx';
-
 import Reports from './pages/admin/Reports.jsx';
+import Invoices from './pages/Invoices.jsx';
 import Profile from './pages/Profile.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
 function Protected({ children }) {
   const { user } = useAuth();
-  return user ? children : <Navigate to="/login" replace />;
+  const location = useLocation();
+  // pas hyrjes kthehu aty ku ishte (p.sh. /app/appointments?service=3)
+  return user ? children : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 }
 
 function Roles({ allow, children }) {
@@ -58,10 +60,11 @@ export default function App() {
 
       <Route path="/app" element={<Protected><Layout /></Protected>}>
         <Route index element={<AppHome />} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="reports" element={<Roles allow={['admin']}><Reports /></Roles>} />
         <Route path="appointments" element={<Appointments />} />
         <Route path="appointments/:id" element={<AppointmentDetail />} />
+        <Route path="invoices" element={<Roles allow={['admin', 'receptionist', 'patient']}><Invoices /></Roles>} />
+        <Route path="reports" element={<Roles allow={['admin']}><Reports /></Roles>} />
+        <Route path="profile" element={<Profile />} />
         <Route path="patients" element={<Roles allow={STAFF}><Patients /></Roles>} />
         <Route path="users" element={<Roles allow={['admin']}><Users /></Roles>} />
         <Route path="services" element={<Roles allow={['admin', 'receptionist']}><ServicesAdmin /></Roles>} />
