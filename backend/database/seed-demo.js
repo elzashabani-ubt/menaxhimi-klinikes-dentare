@@ -39,7 +39,7 @@ const NOTES = ['Kontroll rutinë', 'Dhimbje dhëmbi', 'Pastrim', 'Rivlerësim', 
   }
   await db.query("UPDATE users SET specialty = COALESCE(specialty, 'Dentist i përgjithshëm') WHERE role = 'dentist'");
   const [dentists] = await db.query("SELECT id FROM users WHERE role = 'dentist' AND is_active = 1");
-  const [services] = await db.query('SELECT id, title_sq AS name, price, duration_minutes AS duration_min FROM services WHERE is_active = 1');
+  const [services] = await db.query('SELECT id, name, price, duration_min FROM services WHERE is_active = 1');
   const [[admin]] = await db.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
 
   const now = new Date();
@@ -50,8 +50,8 @@ const NOTES = ['Kontroll rutinë', 'Dhimbje dhëmbi', 'Pastrim', 'Rivlerësim', 
     const fullName = `${first} ${last}`;
     const created = new Date(now.getFullYear(), now.getMonth() - Math.floor((i / NAMES.length) * 12), 1 + Math.floor(rnd() * 26), 9);
     const [r] = await db.query(
-      'INSERT INTO patients (full_name, phone, email, gender, created_at) VALUES (?, ?, ?, ?, ?)',
-      [fullName, `+383 44 ${String(100000 + Math.floor(rnd() * 899999))}`, `${first}.${last}@example.com`.toLowerCase(), i % 2 ? 'M' : 'F', fmt(created)]
+      'INSERT INTO patients (first_name, last_name, phone, email, gender, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [first, last, `+383 44 ${String(100000 + Math.floor(rnd() * 899999))}`, `${first}.${last}@example.com`.toLowerCase(), i % 2 ? 'M' : 'F', fmt(created)]
     );
     patientIds.push({ id: r.insertId, fullName, created });
   }
@@ -76,18 +76,16 @@ const NOTES = ['Kontroll rutinë', 'Dhimbje dhëmbi', 'Pastrim', 'Rivlerësim', 
     const status = past ? pick(['completed', 'completed', 'completed', 'completed', 'completed', 'cancelled', 'no_show']) : pick(['pending', 'confirmed']);
     const price = Number(service.price);
     const [ar] = await db.query(
-      `INSERT INTO appointments (patient_id, dentist_id, service_id, appointment_date, appointment_time, status, estimated_cost, notes_sq, created_by_user_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO appointments (patient_id, dentist_id, service_id, appointment_date, duration_min, status, notes, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         p.id,
         dentist,
         service.id,
-        fmtDate(when),
-        fmtTime(when),
+        fmt(when),
+        Number(service.duration_min) || 30,
         status,
-        price,
         pick(NOTES) || null,
-        admin ? admin.id : null,
         fmt(new Date(when.getTime() - 3 * 864e5)),
       ]
     );
@@ -107,8 +105,8 @@ const NOTES = ['Kontroll rutinë', 'Dhimbje dhëmbi', 'Pastrim', 'Rivlerësim', 
         [paid, paid >= price ? 'paid' : paid > 0 ? 'partially_paid' : 'unpaid', ir.insertId]);
       invoices++;
       if (rnd() < 0.2) {
-        await db.query('INSERT INTO reviews (patient_name, rating, comment_sq, is_approved) VALUES (?, ?, ?, 1)',
-          [p.fullName, pick([4, 5, 5]), pick(['Staf shumë profesional!', 'Pa dhimbje dhe shumë i kujdesshëm.', 'Klinikë e pastër dhe moderne.', 'Rekomandoj me zemër.'])]);
+        await db.query('INSERT INTO reviews (patient_id, dentist_id, rating, comment, is_public) VALUES (?, ?, ?, ?, 1)',
+          [p.id, dentist, pick([4, 5, 5]), pick(['Staf shum� profesional!', 'Pa dhimbje dhe shum� i kujdessh�m.', 'Klinik� e past�r dhe moderne.', 'Rekomandoj me zem�r.'])]);
       }
     }
   }
