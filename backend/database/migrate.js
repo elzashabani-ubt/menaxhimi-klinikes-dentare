@@ -1,5 +1,4 @@
-// Ekzekuton automatikisht migrimet qe mungojne (nje here secila).
-// Perdoret nga server.js gjate startimit dhe nga "npm run migrate".
+
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const fs = require('fs');
 const path = require('path');
@@ -9,18 +8,13 @@ const bcrypt = require('bcryptjs');
 const FILES = ['schema.sql', 'migration_phase1.sql', 'migration_phase2_content.sql', 'migration_phase3_finance.sql'];
 const DB = process.env.DB_NAME || 'dental_clinic';
 
-// heq CREATE DATABASE / USE nga skedaret: lidhja zgjedh vete databazen
 const clean = (sql) => sql
   .split(/\r?\n/)
   .filter((l) => !/^\s*(USE\s|CREATE\s+DATABASE\s)/i.test(l))
   .join('\n');
 
-
-// ---- ekzekutim i durueshem: kalon ate qe ekziston tashme ----
 const IGNORE = new Set(['ER_DUP_FIELDNAME', 'ER_TABLE_EXISTS_ERROR', 'ER_DUP_KEYNAME', 'ER_FK_DUP_NAME',
   'ER_CANT_DROP_FIELD_OR_KEY', 'ER_MULTIPLE_PRI_KEY', 'ER_DUP_CONSTRAINT_NAME']);
-
-// ndan skedarin SQL ne komanda (respekton thonjezat)
 function splitSql(sql) {
   const text = sql.split(/\r?\n/).filter((l) => !/^\s*--/.test(l)).join('\n');
   const out = [];
@@ -35,7 +29,6 @@ function splitSql(sql) {
   return out;
 }
 
-// ndan nje liste ndryshimesh ALTER me presje (jo ato brenda kllapave)
 function splitTop(str) {
   const parts = [];
   let depth = 0, cur = '', q = null;
@@ -56,7 +49,6 @@ async function exists(conn, sql, params) {
   return rows.length > 0;
 }
 
-// heq nga ALTER TABLE ndryshimet qe ekzistojne (kolona, indeks, kufizim)
 async function trimAlter(conn, stmt) {
   const m = stmt.match(/^ALTER\s+TABLE\s+`?(\w+)`?\s+([\s\S]+)$/i);
   if (!m) return stmt;
@@ -138,8 +130,6 @@ async function migrate() {
     );
     const [applied] = await conn.query('SELECT name FROM schema_migrations');
     const done = new Set(applied.map((r) => r.name));
-
-    // databaza ekzistuese (migruar me dore para kesaj): shenoji si te kryera
     if (done.size === 0 && (await tableExists(conn, 'users'))) {
       const legacy = [['schema.sql', 'users'], ['migration_phase1.sql', 'services'], ['migration_phase2_content.sql', 'site_settings'], ['migration_phase3_finance.sql', 'payments']];
       for (const [file, table] of legacy) {

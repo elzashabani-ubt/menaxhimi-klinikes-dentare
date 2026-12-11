@@ -1,18 +1,15 @@
--- Ekzekutoje VETEM NJE HERE ne MySQL Workbench
+
 USE dental_clinic;
 
--- 1. users: roli pacient, telefon, aktiv
 ALTER TABLE users
   MODIFY role ENUM('admin','dentist','receptionist','patient') NOT NULL DEFAULT 'receptionist',
   ADD COLUMN phone VARCHAR(30) NULL AFTER email,
   ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1;
 
--- 2. patients: lidhje me llogarine e perdoruesit
 ALTER TABLE patients
   ADD COLUMN user_id INT NULL UNIQUE,
   ADD CONSTRAINT fk_patient_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
 
--- 3. sherbimet
 CREATE TABLE services (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
@@ -34,7 +31,6 @@ INSERT INTO services (name, description, price, duration_min, icon) VALUES
 ('Root Canal', 'Trajtim kanali pa dhimbje për të shpëtuar dhëmbin.', 120, 90, '🩺'),
 ('Dental Crown', 'Kurora të qëndrueshme që rikthejnë formën dhe forcën.', 150, 75, '👑');
 
--- 4. appointments: sherbimi dhe statuset e reja
 ALTER TABLE appointments
   ADD COLUMN service_id INT NULL AFTER dentist_id,
   ADD CONSTRAINT fk_appt_service FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL;
@@ -45,7 +41,6 @@ UPDATE appointments SET status = 'pending' WHERE id > 0 AND status = 'scheduled'
 ALTER TABLE appointments
   MODIFY status ENUM('pending','confirmed','completed','cancelled','no_show') NOT NULL DEFAULT 'pending';
 
--- 5. inventari
 CREATE TABLE inventory_items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
@@ -65,7 +60,6 @@ INSERT INTO inventory_items (name, category, quantity, reorder_level, unit_price
 ('Disposable Syringes', 'Consumables', 60, 25, 0.5),
 ('Impression Material', 'Materials', 9, 5, 18);
 
--- 6. vleresimet
 CREATE TABLE reviews (
   id INT AUTO_INCREMENT PRIMARY KEY,
   patient_id INT NOT NULL,
@@ -78,7 +72,6 @@ CREATE TABLE reviews (
   FOREIGN KEY (dentist_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 7. mesazhet nga faqja Kontakt
 CREATE TABLE contact_messages (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(120) NOT NULL,
@@ -88,7 +81,6 @@ CREATE TABLE contact_messages (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 8. fazat 2: faturat dhe recetat (tabelat gati tani)
 CREATE TABLE invoices (
   id INT AUTO_INCREMENT PRIMARY KEY,
   invoice_number VARCHAR(20) NOT NULL UNIQUE,
