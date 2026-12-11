@@ -9,6 +9,7 @@ import About from './pages/public/About.jsx';
 import Contact from './pages/public/Contact.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import PatientHome from './pages/PatientHome.jsx'
 
 import Dashboard from './pages/Dashboard.jsx';
 import Patients from './pages/Patients.jsx';
@@ -43,7 +44,7 @@ function Roles({ allow, children }) {
 
 function AppHome() {
   const { user } = useAuth();
-  return user.role === 'patient' ? <Navigate to="/app/appointments" replace /> : <Dashboard />;
+  return user.role === 'patient' ? <PatientHome /> : <Dashboard />;
 }
 
 export default function App() {

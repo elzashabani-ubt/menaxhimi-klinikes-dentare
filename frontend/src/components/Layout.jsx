@@ -20,9 +20,11 @@ const MENUS = {
     { section: null, items: [['/app', 'dashboard', 'Paneli', true]] },
     { section: 'KLINIKA', items: [['/app/prescriptions', 'clipboard', 'Recetat'], ['/app/patients', 'user', 'Pacientët'], ['/app/appointments', 'calendar', 'Terminet e mia']] },
   ],
+  
   patient: [
-    { section: 'LLOGARIA IME', items: [['/app/prescriptions', 'clipboard', 'Recetat e mia'], ['/app/appointments', 'calendar', 'Terminet e mia'], ['/app/invoices', 'receipt', 'Faturat e mia']] },
-  ],
+  { section: null, items: [['/app', 'dashboard', 'Paneli', true]] },
+  { section: 'LLOGARIA IME', items: [['/app/prescriptions', 'clipboard', 'Recetat e mia'], ['/app/appointments', 'calendar', 'Terminet e mia'], ['/app/invoices', 'receipt', 'Faturat e mia']] },
+],
 };
 
 const TITLE = {

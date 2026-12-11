@@ -5,6 +5,16 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Icon from '../components/Icon.jsx';
 import { STATUS, fmtDateTime, toApiDate, riskLevel } from '../utils.js';
 
+const HOURS = Array.from({ length: 24 }, (_, i) => {
+  const h = 8 + Math.floor(i / 2);
+  return `${String(h).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
+});
+
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export default function Appointments() {
   const { user } = useAuth();
   const isPatient = user.role === 'patient';
@@ -18,7 +28,7 @@ export default function Appointments() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [showForm, setShowForm] = useState(!!params.get('service'));
-  const [form, setForm] = useState({ patient_id: '', dentist_id: '', service_id: params.get('service') || '', appointment_date: '', reason: '' });
+const [form, setForm] = useState({ patient_id: '', dentist_id: '', service_id: params.get('service') || '', date: '', time: '', reason: '' });
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
 
@@ -33,17 +43,22 @@ export default function Appointments() {
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const submit = async (e) => {
-    e.preventDefault();
-    try {
-      await appointmentApi.create({ ...form, appointment_date: toApiDate(form.appointment_date) });
-      setForm({ patient_id: '', dentist_id: '', service_id: '', appointment_date: '', reason: '' });
-      setShowForm(false);
-      setError('');
-      setOk('Termini u caktua me sukses.');
-      load();
-    } catch (err) { setOk(''); setError(err.message); }
-  };
+const submit = async (e) => {
+  e.preventDefault();
+  if (new Date(`${form.date}T12:00`).getDay() === 0) {
+    setOk(''); setError('Klinika nuk punon të dielën');
+    return;
+  }
+  try {
+    const { date, time, ...rest } = form;
+    await appointmentApi.create({ ...rest, appointment_date: `${date} ${time}:00` });
+    setForm({ patient_id: '', dentist_id: '', service_id: '', date: '', time: '', reason: '' });
+    setShowForm(false);
+    setError('');
+    setOk('Termini u caktua me sukses.');
+    load();
+  } catch (err) { setOk(''); setError(err.message); }
+};
 
   const cancel = async (id) => {
     if (!confirm('Anulo këtë termin?')) return;
@@ -77,7 +92,11 @@ export default function Appointments() {
             <option value="">Zgjidh dentistin</option>
             {dentists.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
           </select>
-          <input type="datetime-local" value={form.appointment_date} onChange={set('appointment_date')} required />
+         <input type="date" min={todayStr()} value={form.date} onChange={set('date')} required />
+<select value={form.time} onChange={set('time')} required>
+  <option value="">Zgjidh orën</option>
+  {HOURS.map((h) => <option key={h} value={h}>{h}</option>)}
+</select>
           <input placeholder="Arsyeja" value={form.reason} onChange={set('reason')} />
           <button type="submit">Cakto termin</button>
         </form>
