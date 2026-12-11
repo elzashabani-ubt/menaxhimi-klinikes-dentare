@@ -74,6 +74,8 @@ export const reviewApi = {
   create: (data) => request('/reviews', { method: 'POST', body: data }),
   update: (id, data) => request(`/reviews/${id}`, { method: 'PUT', body: data }),
   remove: (id) => request(`/reviews/${id}`, { method: 'DELETE' }),
+    mine: () => request('/reviews/mine'),
+  saveMine: (data) => request('/reviews/mine', { method: 'POST', body: data }),
 };
 
 export const contactApi = {

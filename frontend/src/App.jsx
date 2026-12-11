@@ -27,6 +27,7 @@ import Reports from './pages/admin/Reports.jsx';
 import Invoices from './pages/Invoices.jsx';
 import Profile from './pages/Profile.jsx';
 import Prescriptions from './pages/Prescriptions.jsx';
+import ReceptionHome from './pages/ReceptionHome.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
@@ -44,7 +45,9 @@ function Roles({ allow, children }) {
 
 function AppHome() {
   const { user } = useAuth();
-  return user.role === 'patient' ? <PatientHome /> : <Dashboard />;
+  if (user.role === 'patient') return <PatientHome />;
+  if (user.role === 'receptionist') return <ReceptionHome />;
+  return <Dashboard />;
 }
 
 export default function App() {
