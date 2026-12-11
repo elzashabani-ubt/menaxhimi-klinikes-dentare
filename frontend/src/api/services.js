@@ -74,7 +74,7 @@ export const reviewApi = {
   create: (data) => request('/reviews', { method: 'POST', body: data }),
   update: (id, data) => request(`/reviews/${id}`, { method: 'PUT', body: data }),
   remove: (id) => request(`/reviews/${id}`, { method: 'DELETE' }),
-    mine: () => request('/reviews/mine'),
+  mine: () => request('/reviews/mine'),
   saveMine: (data) => request('/reviews/mine', { method: 'POST', body: data }),
 };
 
@@ -109,6 +109,7 @@ export const publicApi = {
   stats: () => request('/public/stats'),
   team: () => request('/public/team'),
 };
+
 export const prescriptionApi = {
   list: (filters) => request(`/prescriptions${qs(filters)}`),
   create: (data) => request('/prescriptions', { method: 'POST', body: data }),

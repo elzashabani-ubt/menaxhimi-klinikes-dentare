@@ -28,7 +28,7 @@ export default function Home() {
   const [faqs, setFaqs] = useState([]);
 
   useEffect(() => {
-    serviceApi.list().then((x) => setServices(x.slice(0, 6))).catch(() => {});
+    serviceApi.list().then((x) => setServices(x.slice(0, 8))).catch(() => {});
     equipmentApi.list().then(setEquipment).catch(() => {});
     reviewApi.publicList().then(setReviews).catch(() => {});
     faqApi.list().then(setFaqs).catch(() => {});

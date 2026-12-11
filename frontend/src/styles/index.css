@@ -458,3 +458,4 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
     flex-shrink: 0;
   }
 }
+.btn-sm .icon { vertical-align: -3px; }
