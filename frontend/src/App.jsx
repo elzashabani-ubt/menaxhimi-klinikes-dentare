@@ -25,6 +25,7 @@ import FaqAdmin from './pages/admin/FaqAdmin.jsx';
 import Reports from './pages/admin/Reports.jsx';
 import Invoices from './pages/Invoices.jsx';
 import Profile from './pages/Profile.jsx';
+import Prescriptions from './pages/Prescriptions.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="settings" element={<Roles allow={['admin']}><SettingsAdmin /></Roles>} />
         <Route path="equipment" element={<Roles allow={['admin']}><EquipmentAdmin /></Roles>} />
         <Route path="faq" element={<Roles allow={['admin']}><FaqAdmin /></Roles>} />
+        <Route path="prescriptions" element={<Roles allow={['admin', 'dentist', 'patient']}><Prescriptions /></Roles>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

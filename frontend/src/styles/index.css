@@ -440,3 +440,21 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .kpi-grid:not(.three) { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 1000px) { .kpi-grid:not(.three) { grid-template-columns: repeat(2, 1fr); } }
 .btn-sm .icon { vertical-align: -3px; }
+@media screen and (min-width: 1101px) {
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar nav {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .sidebar .side-bottom {
+    flex-shrink: 0;
+  }
+}

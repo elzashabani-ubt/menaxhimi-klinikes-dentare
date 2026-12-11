@@ -107,3 +107,8 @@ export const publicApi = {
   stats: () => request('/public/stats'),
   team: () => request('/public/team'),
 };
+export const prescriptionApi = {
+  list: (filters) => request(`/prescriptions${qs(filters)}`),
+  create: (data) => request('/prescriptions', { method: 'POST', body: data }),
+  remove: (id) => request(`/prescriptions/${id}`, { method: 'DELETE' }),
+};
