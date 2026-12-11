@@ -1,9 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { appointmentApi, patientApi, serviceApi, authApi } from '../api/services.js';
+import { appointmentApi, patientApi, serviceApi, authApi, reviewApi } from '../api/services.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Icon from '../components/Icon.jsx';
-import { STATUS, fmtDateTime, toApiDate, riskLevel } from '../utils.js';
+import { STATUS, fmtDateTime, riskLevel } from '../utils.js';
+
+const HOURS = Array.from({ length: 24 }, (_, i) => {
+  const h = 8 + Math.floor(i / 2);
+  return `${String(h).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
+});
+
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export default function Appointments() {
   const { user } = useAuth();
@@ -18,9 +28,11 @@ export default function Appointments() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [showForm, setShowForm] = useState(!!params.get('service'));
-  const [form, setForm] = useState({ patient_id: '', dentist_id: '', service_id: params.get('service') || '', appointment_date: '', reason: '' });
+  const [form, setForm] = useState({ patient_id: '', dentist_id: '', service_id: params.get('service') || '', date: '', time: '', reason: '' });
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
+  const [mine, setMine] = useState([]);
+  const [rate, setRate] = useState(null);
 
   const load = () => appointmentApi.list({ search, status }).then(setItems).catch((e) => setError(e.message));
 
@@ -29,15 +41,21 @@ export default function Appointments() {
     serviceApi.list().then(setServices);
     authApi.dentists().then(setDentists);
     if (!isPatient) patientApi.list().then(setPatients).catch(() => {});
+    if (isPatient) reviewApi.mine().then(setMine).catch(() => {});
   }, []);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault();
+    if (new Date(`${form.date}T12:00`).getDay() === 0) {
+      setOk(''); setError('Klinika nuk punon të dielën');
+      return;
+    }
     try {
-      await appointmentApi.create({ ...form, appointment_date: toApiDate(form.appointment_date) });
-      setForm({ patient_id: '', dentist_id: '', service_id: '', appointment_date: '', reason: '' });
+      const { date, time, ...rest } = form;
+      await appointmentApi.create({ ...rest, appointment_date: `${date} ${time}:00` });
+      setForm({ patient_id: '', dentist_id: '', service_id: '', date: '', time: '', reason: '' });
       setShowForm(false);
       setError('');
       setOk('Termini u caktua me sukses.');
@@ -55,11 +73,42 @@ export default function Appointments() {
     try { await appointmentApi.remove(id); load(); } catch (err) { setError(err.message); }
   };
 
+  const openRate = (a) => {
+    const ex = mine.find((m) => m.dentist_id === a.dentist_id);
+    setRate({ dentist_id: a.dentist_id, dentist_name: a.dentist_name, rating: ex?.rating || 5, comment: ex?.comment || '' });
+  };
+
+  const saveRating = async (e) => {
+    e.preventDefault();
+    try {
+      await reviewApi.saveMine({ dentist_id: rate.dentist_id, rating: rate.rating, comment: rate.comment });
+      setRate(null); setError(''); setOk('Faleminderit për vlerësimin!');
+      reviewApi.mine().then(setMine);
+    } catch (err) { setOk(''); setError(err.message); }
+  };
+
   return (
     <>
       <h1>{isPatient ? 'Terminet e mia' : 'Terminet'}</h1>
       {error && <p className="error">{error}</p>}
       {ok && <p className="success">{ok}</p>}
+
+      {rate && (
+        <form className="card" onSubmit={saveRating} style={{ marginBottom: 20 }}>
+          <h4>Vlerëso {rate.dentist_name}</h4>
+          <div style={{ fontSize: 30, margin: '8px 0' }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span key={n} onClick={() => setRate({ ...rate, rating: n })}
+                style={{ cursor: 'pointer', color: n <= rate.rating ? '#f59e0b' : '#cbd5e1' }}>★</span>
+            ))}
+          </div>
+          <textarea rows="3" placeholder="Koment (opsional)" value={rate.comment} onChange={(e) => setRate({ ...rate, comment: e.target.value })} />
+          <div className="modal-actions">
+            <button type="submit">Ruaj vlerësimin</button>
+            <button type="button" className="ghost" onClick={() => setRate(null)}>Anulo</button>
+          </div>
+        </form>
+      )}
 
       {showForm && (
         <form className="card grid" onSubmit={submit}>
@@ -77,7 +126,11 @@ export default function Appointments() {
             <option value="">Zgjidh dentistin</option>
             {dentists.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
           </select>
-          <input type="datetime-local" value={form.appointment_date} onChange={set('appointment_date')} required />
+          <input type="date" min={todayStr()} value={form.date} onChange={set('date')} required />
+          <select value={form.time} onChange={set('time')} required>
+            <option value="">Zgjidh orën</option>
+            {HOURS.map((h) => <option key={h} value={h}>{h}</option>)}
+          </select>
           <input placeholder="Arsyeja" value={form.reason} onChange={set('reason')} />
           <button type="submit">Cakto termin</button>
         </form>
@@ -110,6 +163,7 @@ export default function Appointments() {
                   <td className="row-actions">
                     <Link className="btn-sm" to={`/app/appointments/${a.id}`} title="Shiko" aria-label="Shiko"><Icon name="eye" size={16} /></Link>
                     {isPatient && ['pending', 'confirmed'].includes(a.status) && <button className="danger" onClick={() => cancel(a.id)}>Anulo</button>}
+                    {isPatient && a.status === 'completed' && <button className="btn-sm" onClick={() => openRate(a)}>⭐ Vlerëso</button>}
                     {user.role === 'admin' && <button className="icon-btn danger" onClick={() => remove(a.id)} title="Fshij" aria-label="Fshij"><Icon name="trash" size={16} /></button>}
                   </td>
                 </tr>

@@ -46,3 +46,21 @@ exports.update = async (id, r) => {
 exports.remove = async (id) => {
   await db.query('DELETE FROM reviews WHERE id = ?', [id]);
 };
+exports.findByPatient = async (patientId) => {
+  const [rows] = await db.query(`${BASE} WHERE r.patient_id = ? ORDER BY r.created_at DESC`, [patientId]);
+  return rows;
+};
+
+exports.findByPatientAndDentist = async (patientId, dentistId) => {
+  const [rows] = await db.query('SELECT * FROM reviews WHERE patient_id = ? AND dentist_id = ? LIMIT 1', [patientId, dentistId]);
+  return rows[0];
+};
+
+// a ka pacienti te pakten nje termin te perfunduar tek ky dentist
+exports.hasCompleted = async (patientId, dentistId) => {
+  const [rows] = await db.query(
+    "SELECT 1 FROM appointments WHERE patient_id = ? AND dentist_id = ? AND status = 'completed' LIMIT 1",
+    [patientId, dentistId]
+  );
+  return rows.length > 0;
+};

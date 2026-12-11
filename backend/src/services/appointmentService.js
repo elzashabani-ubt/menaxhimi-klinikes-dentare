@@ -53,6 +53,14 @@ exports.get = async (id, user) => {
   return decorate(a);
 };
 
+const checkWorkingHours = (when, durationMin) => {
+  if (when.getDay() === 0) throw new AppError('Klinika nuk punon te dielen', 400);
+  const startMin = when.getHours() * 60 + when.getMinutes();
+  if (startMin < 8 * 60 || startMin + durationMin > 20 * 60) {
+    throw new AppError('Termini duhet te jete brenda orarit te punes (08:00 - 20:00)', 400);
+  }
+};
+
 exports.create = async (input, user) => {
   const data = { ...input };
   if (user.role === 'patient') {
@@ -72,11 +80,13 @@ exports.create = async (input, user) => {
   if (when < new Date()) throw new AppError('Data nuk mund te jete ne te kaluaren', 400);
 
   let duration = Number(data.duration_min) || 30;
+  
   if (data.service_id) {
     const service = await serviceRepo.findById(data.service_id);
     if (!service) throw new AppError('Sherbimi nuk ekziston', 404);
     duration = service.duration_min;
   }
+  checkWorkingHours(when, duration);
   if (await appointmentRepo.hasConflict(data.dentist_id, data.appointment_date, duration)) {
     throw new AppError('Dentisti ka tashme nje termin ne kete kohe', 409);
   }
@@ -95,6 +105,9 @@ exports.update = async (id, data, user) => {
   };
   if (Number.isNaN(new Date(String(merged.appointment_date).replace(' ', 'T')).getTime())) {
     throw new AppError('Data e pavlefshme', 400);
+  }
+    if (merged.appointment_date !== existing.appointment_date) {
+    checkWorkingHours(new Date(String(merged.appointment_date).replace(' ', 'T')), existing.duration_min);
   }
   if (merged.appointment_date !== existing.appointment_date &&
       (await appointmentRepo.hasConflict(existing.dentist_id, merged.appointment_date, existing.duration_min, Number(id)))) {

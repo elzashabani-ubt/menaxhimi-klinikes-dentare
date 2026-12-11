@@ -19,5 +19,6 @@ router.use('/inventory', authenticate, authorize('admin', 'receptionist'), requi
 router.use('/invoices', authenticate, require('./invoiceRoutes'));
 router.use('/reports', authenticate, authorize('admin'), require('./reportRoutes'));
 router.use('/dashboard', authenticate, authorize(...STAFF), require('./dashboardRoutes'));
+router.use('/prescriptions', authenticate, authorize('admin', 'dentist', 'patient'), require('./prescriptionRoutes'));
 
 module.exports = router;

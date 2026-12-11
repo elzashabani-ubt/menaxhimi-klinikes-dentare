@@ -9,6 +9,7 @@ import About from './pages/public/About.jsx';
 import Contact from './pages/public/Contact.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import PatientHome from './pages/PatientHome.jsx';
 
 import Dashboard from './pages/Dashboard.jsx';
 import Patients from './pages/Patients.jsx';
@@ -25,6 +26,8 @@ import FaqAdmin from './pages/admin/FaqAdmin.jsx';
 import Reports from './pages/admin/Reports.jsx';
 import Invoices from './pages/Invoices.jsx';
 import Profile from './pages/Profile.jsx';
+import Prescriptions from './pages/Prescriptions.jsx';
+import ReceptionHome from './pages/ReceptionHome.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
@@ -42,7 +45,9 @@ function Roles({ allow, children }) {
 
 function AppHome() {
   const { user } = useAuth();
-  return user.role === 'patient' ? <Navigate to="/app/appointments" replace /> : <Dashboard />;
+  if (user.role === 'patient') return <PatientHome />;
+  if (user.role === 'receptionist') return <ReceptionHome />;
+  return <Dashboard />;
 }
 
 export default function App() {
@@ -74,6 +79,7 @@ export default function App() {
         <Route path="settings" element={<Roles allow={['admin']}><SettingsAdmin /></Roles>} />
         <Route path="equipment" element={<Roles allow={['admin']}><EquipmentAdmin /></Roles>} />
         <Route path="faq" element={<Roles allow={['admin']}><FaqAdmin /></Roles>} />
+        <Route path="prescriptions" element={<Roles allow={['admin', 'dentist', 'patient']}><Prescriptions /></Roles>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
