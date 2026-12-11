@@ -9,7 +9,7 @@ const MENUS = {
   admin: [
     { section: null, items: [['/app', 'dashboard', 'Paneli', true]] },
     { section: 'ADMINISTRIMI', items: [['/app/reports', 'reports', 'Raportet'], ['/app/users', 'users', 'Përdoruesit'], ['/app/services', 'tooth', 'Shërbimet'], ['/app/invoices', 'receipt', 'Faturat'], ['/app/inventory', 'box', 'Inventari'], ['/app/reviews', 'star', 'Vlerësimet'], ['/app/messages', 'mail', 'Mesazhet']] },
-    { section: 'KLINIKA', items: [['/app/patients', 'user', 'Pacientët'], ['/app/appointments', 'calendar', 'Terminet']] },
+    { section: 'KLINIKA', items: [['/app/prescriptions', 'clipboard', 'Recetat'], ['/app/patients', 'user', 'Pacientët'], ['/app/appointments', 'calendar', 'Terminet']] },
     { section: 'PËRMBAJTJA E FAQES', items: [['/app/settings', 'settings', 'Cilësimet'], ['/app/equipment', 'tool', 'Pajisjet'], ['/app/faq', 'faq', 'FAQ']] },
   ],
   receptionist: [
@@ -18,10 +18,10 @@ const MENUS = {
   ],
   dentist: [
     { section: null, items: [['/app', 'dashboard', 'Paneli', true]] },
-    { section: 'KLINIKA', items: [['/app/patients', 'user', 'Pacientët'], ['/app/appointments', 'calendar', 'Terminet e mia']] },
+    { section: 'KLINIKA', items: [['/app/prescriptions', 'clipboard', 'Recetat'], ['/app/patients', 'user', 'Pacientët'], ['/app/appointments', 'calendar', 'Terminet e mia']] },
   ],
   patient: [
-    { section: 'LLOGARIA IME', items: [['/app/appointments', 'calendar', 'Terminet e mia'], ['/app/invoices', 'receipt', 'Faturat e mia']] },
+    { section: 'LLOGARIA IME', items: [['/app/prescriptions', 'clipboard', 'Recetat e mia'], ['/app/appointments', 'calendar', 'Terminet e mia'], ['/app/invoices', 'receipt', 'Faturat e mia']] },
   ],
 };
 
