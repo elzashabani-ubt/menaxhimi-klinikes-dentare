@@ -10,7 +10,6 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 const app = express();
 
 app.use(helmet({
-  // faqja publike ngarkon foto nga URL te jashtme dhe harten e Google
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -31,7 +30,6 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api', routes);
 app.use('/api', notFound);
 
-// Produksion: nese frontend eshte ndertuar (npm run build), serveri e shërben vete faqen
 const dist = path.join(__dirname, '..', '..', 'frontend', 'dist');
 if (fs.existsSync(path.join(dist, 'index.html'))) {
   app.use(express.static(dist));
