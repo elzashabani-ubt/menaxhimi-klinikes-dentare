@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { prescriptionApi, patientApi } from '../api/services.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -8,10 +9,11 @@ const EMPTY = { patient_id: '', medication: '', dosage: '', instructions: '' };
 
 export default function Prescriptions() {
   const { user } = useAuth();
+    const [params] = useSearchParams();
   const canWrite = user.role === 'dentist';
   const [items, setItems] = useState([]);
   const [patients, setPatients] = useState([]);
-  const [form, setForm] = useState(EMPTY);
+    const [form, setForm] = useState({ ...EMPTY, patient_id: params.get('patient') || '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +30,7 @@ export default function Prescriptions() {
     e.preventDefault();
     try {
       await prescriptionApi.create(form);
-      setForm(EMPTY);
+            setForm({ ...EMPTY, patient_id: form.patient_id });
       setError('');
       load();
     } catch (err) { setError(err.message); }
