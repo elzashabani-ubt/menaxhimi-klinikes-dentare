@@ -78,6 +78,7 @@ export default function AppointmentDetail() {
               {open && <button onClick={() => act(() => appointmentApi.setStatus(a.id, 'completed'))}>✔ Përfundo</button>}
               {open && <button onClick={() => act(() => appointmentApi.setStatus(a.id, 'no_show'))}>🚫 Mungoi</button>}
               {open && <button className="danger" onClick={() => act(() => appointmentApi.setStatus(a.id, 'cancelled'))}>Anulo</button>}
+               {user.role === 'dentist' && <Link className="btn-sm" to={`/app/prescriptions?patient=${a.patient_id}`}>💊 Shkruaj recetë</Link>}
               <button className="ghost" onClick={() => setEdit(true)}>✏️ Ndrysho</button>
             </div>
           )}
