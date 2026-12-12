@@ -28,6 +28,7 @@ import Invoices from './pages/Invoices.jsx';
 import Profile from './pages/Profile.jsx';
 import Prescriptions from './pages/Prescriptions.jsx';
 import ReceptionHome from './pages/ReceptionHome.jsx';
+import DentistHome from './pages/DentistHome.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
@@ -47,6 +48,7 @@ function AppHome() {
   const { user } = useAuth();
   if (user.role === 'patient') return <PatientHome />;
   if (user.role === 'receptionist') return <ReceptionHome />;
+  if (user.role === 'dentist') return <DentistHome />;
   return <Dashboard />;
 }
 
