@@ -45,3 +45,14 @@ exports.dentistHasPatient = async (dentistId, patientId) => {
   );
   return rows.length > 0;
 };
+exports.findPatientsOfDentist = async (dentistId) => {
+  const [rows] = await db.query(
+    `SELECT DISTINCT p.id, p.first_name, p.last_name
+     FROM patients p
+     JOIN appointments a ON a.patient_id = p.id
+     WHERE a.dentist_id = ?
+     ORDER BY p.last_name, p.first_name`,
+    [dentistId]
+  );
+  return rows;
+};

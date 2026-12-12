@@ -40,3 +40,7 @@ exports.remove = async (id, user) => {
   if (!['admin', 'dentist'].includes(user.role)) throw new AppError('Nuk keni leje per kete veprim', 403);
   await repo.remove(id);
 };
+exports.myPatients = async (user) => {
+  if (user.role !== 'dentist') throw new AppError('Vetem dentisti ka kete liste', 403);
+  return repo.findPatientsOfDentist(user.id);
+};
