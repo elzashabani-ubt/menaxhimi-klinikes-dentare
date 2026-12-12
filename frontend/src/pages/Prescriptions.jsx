@@ -19,7 +19,7 @@ export default function Prescriptions() {
 
   useEffect(() => {
     load();
-    if (canWrite) patientApi.list().then(setPatients).catch(() => {});
+    if (canWrite) prescriptionApi.myPatients().then(setPatients).catch(() => {});
   }, []);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
