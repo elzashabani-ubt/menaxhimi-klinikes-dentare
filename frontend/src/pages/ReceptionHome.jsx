@@ -10,6 +10,8 @@ export default function ReceptionHome() {
   const [appts, setAppts] = useState(null);
   const [invoices, setInvoices] = useState([]);
   const [error, setError] = useState('');
+    const [payId, setPayId] = useState(null);
+  const [method, setMethod] = useState('cash');
 
   const load = () => {
     appointmentApi.list().then(setAppts).catch((e) => setError(e.message));
@@ -20,7 +22,13 @@ export default function ReceptionHome() {
   const setStatus = async (id, status) => {
     try { await appointmentApi.setStatus(id, status); setError(''); load(); } catch (e) { setError(e.message); }
   };
-
+  const pay = async (inv) => {
+    const remaining = Number(inv.amount) - Number(inv.paid_amount);
+    try {
+      await invoiceApi.pay(inv.id, { amount: remaining, method });
+      setPayId(null); setError(''); load();
+    } catch (e) { setError(e.message); }
+  };
   if (!appts) return <div className="loading">Duke ngarkuar...</div>;
 
   const today = isoDate(new Date());
@@ -109,7 +117,7 @@ export default function ReceptionHome() {
         <div className="toolbar"><h4 className="grow">Faturat e papaguara</h4><Link className="btn-sm" to="/app/invoices">Të gjitha</Link></div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Fatura</th><th>Totali</th><th>Paguar</th><th>Mbetet</th></tr></thead>
+                      <thead><tr><th>Fatura</th><th>Totali</th><th>Paguar</th><th>Mbetet</th><th></th></tr></thead>
             <tbody>
               {unpaid.slice(0, 6).map((i) => (
                 <tr key={i.id}>
@@ -117,11 +125,26 @@ export default function ReceptionHome() {
                   <td>{fmtMoney(i.amount)}</td>
                   <td>{fmtMoney(i.paid_amount)}</td>
                   <td>{fmtMoney(Number(i.amount) - Number(i.paid_amount))}</td>
+                  <td className="row-actions">
+                    {payId === i.id ? (
+                      <>
+                        <select value={method} onChange={(e) => setMethod(e.target.value)}>
+                          <option value="cash">Para në dorë</option>
+                          <option value="card">Kartelë</option>
+                          <option value="transfer">Transfertë</option>
+                        </select>
+                        <button className="btn-sm" onClick={() => pay(i)}>Konfirmo</button>
+                        <button className="btn-sm" onClick={() => setPayId(null)}>Anulo</button>
+                      </>
+                    ) : (
+                      <button className="btn-sm" onClick={() => setPayId(i.id)}>Paguaj</button>
+                    )}
+                  </td>
                 </tr>
               ))}
-              {unpaid.length === 0 && <tr><td colSpan="4" className="muted">Të gjitha faturat janë paguar</td></tr>}
+              {unpaid.length === 0 && <tr><td colSpan="5" className="muted">Të gjitha faturat janë paguar</td></tr>}
             </tbody>
-          </table>
+                      </table>
         </div>
       </div>
     </>
