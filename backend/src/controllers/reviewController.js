@@ -8,3 +8,4 @@ exports.update = asyncHandler(async (req, res) => res.json({ success: true, data
 exports.remove = asyncHandler(async (req, res) => { await service.remove(req.params.id); res.status(204).end(); });
 exports.mine = asyncHandler(async (req, res) => res.json({ success: true, data: await service.listMine(req.user) }));
 exports.saveMine = asyncHandler(async (req, res) => res.status(201).json({ success: true, data: await service.saveMine(req.body, req.user) }));
+exports.removeMine = asyncHandler(async (req, res) => { await service.removeMine(req.params.id, req.user); res.status(204).end(); });

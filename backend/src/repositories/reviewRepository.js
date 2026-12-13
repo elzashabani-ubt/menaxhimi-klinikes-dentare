@@ -64,3 +64,7 @@ exports.hasCompleted = async (patientId, dentistId) => {
   );
   return rows.length > 0;
 };
+exports.findOwned = async (id, patientId) => {
+  const [rows] = await db.query('SELECT * FROM reviews WHERE id = ? AND patient_id = ?', [id, patientId]);
+  return rows[0];
+};
