@@ -29,3 +29,11 @@ exports.changePassword = asyncHandler(async (req, res) => {
   await authService.changePassword(req.user.id, req.body);
   res.json({ success: true, data: null });
 });
+exports.forgotPassword = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await authService.forgotPassword(req.body.email) });
+});
+
+exports.resetPassword = asyncHandler(async (req, res) => {
+  await authService.resetPassword(req.body);
+  res.json({ success: true, data: null });
+});

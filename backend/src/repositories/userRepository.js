@@ -60,3 +60,23 @@ exports.updateProfile = async (id, u) => {
 exports.setPassword = async (id, hash) => {
   await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, id]);
 };
+exports.createReset = async (userId, codeHash, expiresAt) => {
+  await db.query('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0', [userId]);
+  await db.query('INSERT INTO password_resets (user_id, code_hash, expires_at) VALUES (?, ?, ?)', [userId, codeHash, expiresAt]);
+};
+
+exports.findActiveReset = async (userId) => {
+  const [rows] = await db.query(
+    'SELECT * FROM password_resets WHERE user_id = ? AND used = 0 AND expires_at > NOW() ORDER BY id DESC LIMIT 1',
+    [userId]
+  );
+  return rows[0];
+};
+
+exports.addResetAttempt = async (id) => {
+  await db.query('UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?', [id]);
+};
+
+exports.markResetUsed = async (id) => {
+  await db.query('UPDATE password_resets SET used = 1 WHERE id = ?', [id]);
+};
