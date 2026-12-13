@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { appointmentApi, patientApi, serviceApi, authApi, reviewApi } from '../api/services.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Icon from '../components/Icon.jsx';
-import { STATUS, fmtDateTime, riskLevel } from '../utils.js';
+import { STATUS, fmtDateTime, fmtDate, riskLevel } from '../utils.js';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => {
   const h = 8 + Math.floor(i / 2);
@@ -75,7 +75,7 @@ export default function Appointments() {
 
   const openRate = (a) => {
     const ex = mine.find((m) => m.dentist_id === a.dentist_id);
-    setRate({ dentist_id: a.dentist_id, dentist_name: a.dentist_name, rating: ex?.rating || 5, comment: ex?.comment || '' });
+    setRate({ dentist_id: a.dentist_id, dentist_name: a.dentist_name, rating: ex?.rating || 5, comment: ex?.comment || '', existing: !!ex });
   };
 
   const saveRating = async (e) => {
@@ -87,6 +87,20 @@ export default function Appointments() {
     } catch (err) { setOk(''); setError(err.message); }
   };
 
+  const editReview = (m) => {
+    setRate({ dentist_id: m.dentist_id, dentist_name: m.dentist_name, rating: m.rating, comment: m.comment || '', existing: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const deleteReview = async (id) => {
+    if (!confirm('Ta fshij këtë vlerësim?')) return;
+    try {
+      await reviewApi.removeMine(id);
+      setError(''); setOk('Vlerësimi u fshi.');
+      setMine((list) => list.filter((m) => m.id !== id));
+    } catch (err) { setOk(''); setError(err.message); }
+  };
+
   return (
     <>
       <h1>{isPatient ? 'Terminet e mia' : 'Terminet'}</h1>
@@ -95,14 +109,14 @@ export default function Appointments() {
 
       {rate && (
         <form className="card" onSubmit={saveRating} style={{ marginBottom: 20 }}>
-          <h4>Vlerëso {rate.dentist_name}</h4>
+          <h4>{rate.existing ? 'Ndrysho vlerësimin për' : 'Vlerëso'} {rate.dentist_name}</h4>
           <div style={{ fontSize: 30, margin: '8px 0' }}>
             {[1, 2, 3, 4, 5].map((n) => (
               <span key={n} onClick={() => setRate({ ...rate, rating: n })}
                 style={{ cursor: 'pointer', color: n <= rate.rating ? '#f59e0b' : '#cbd5e1' }}>★</span>
             ))}
           </div>
-          <textarea rows="3" placeholder="Koment (opsional)" value={rate.comment} onChange={(e) => setRate({ ...rate, comment: e.target.value })} />
+          <textarea rows="4" style={{ width: '100%' }} placeholder="Koment (opsional)" value={rate.comment} onChange={(e) => setRate({ ...rate, comment: e.target.value })} />
           <div className="modal-actions">
             <button type="submit">Ruaj vlerësimin</button>
             <button type="button" className="ghost" onClick={() => setRate(null)}>Anulo</button>
@@ -163,7 +177,11 @@ export default function Appointments() {
                   <td className="row-actions">
                     <Link className="btn-sm" to={`/app/appointments/${a.id}`} title="Shiko" aria-label="Shiko"><Icon name="eye" size={16} /></Link>
                     {isPatient && ['pending', 'confirmed'].includes(a.status) && <button className="danger" onClick={() => cancel(a.id)}>Anulo</button>}
-                    {isPatient && a.status === 'completed' && <button className="btn-sm" onClick={() => openRate(a)}>⭐ Vlerëso</button>}
+                    {isPatient && a.status === 'completed' && (
+                      <button className="btn-sm" onClick={() => openRate(a)}>
+                        {mine.some((m) => m.dentist_id === a.dentist_id) ? '⭐ Ndrysho vlerësimin' : '⭐ Vlerëso'}
+                      </button>
+                    )}
                     {user.role === 'admin' && <button className="icon-btn danger" onClick={() => remove(a.id)} title="Fshij" aria-label="Fshij"><Icon name="trash" size={16} /></button>}
                   </td>
                 </tr>
@@ -173,6 +191,32 @@ export default function Appointments() {
           </table>
         </div>
       </div>
+
+      {isPatient && (
+        <div className="card" style={{ marginTop: 20 }}>
+          <div className="toolbar"><h4 className="grow">Vlerësimet e mia</h4></div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Dentisti</th><th>Vlerësimi</th><th>Komenti</th><th></th></tr></thead>
+              <tbody>
+                {mine.map((m) => (
+                  <tr key={m.id}>
+                    <td>{fmtDate(m.created_at)}</td>
+                    <td><b>{m.dentist_name}</b></td>
+                    <td style={{ color: '#f59e0b', whiteSpace: 'nowrap' }}>{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</td>
+                    <td>{m.comment || '—'}</td>
+                    <td className="row-actions">
+                      <button className="btn-sm" onClick={() => editReview(m)}>Ndrysho</button>
+                      <button className="icon-btn danger" title="Fshij" onClick={() => deleteReview(m.id)}><Icon name="trash" size={16} /></button>
+                    </td>
+                  </tr>
+                ))}
+                {mine.length === 0 && <tr><td colSpan="5" className="muted">Nuk ke vlerësuar asnjë dentist ende</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </>
   );
 }

@@ -79,6 +79,7 @@ export const reviewApi = {
   remove: (id) => request(`/reviews/${id}`, { method: 'DELETE' }),
   mine: () => request('/reviews/mine'),
   saveMine: (data) => request('/reviews/mine', { method: 'POST', body: data }),
+    removeMine: (id) => request(`/reviews/mine/${id}`, { method: 'DELETE' }),
 };
 
 export const contactApi = {
