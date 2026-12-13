@@ -29,13 +29,14 @@ import Profile from './pages/Profile.jsx';
 import Prescriptions from './pages/Prescriptions.jsx';
 import ReceptionHome from './pages/ReceptionHome.jsx';
 import DentistHome from './pages/DentistHome.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
 function Protected({ children }) {
   const { user } = useAuth();
   const location = useLocation();
-  // pas hyrjes kthehu aty ku ishte (p.sh. /app/appointments?service=3)
+
   return user ? children : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 }
 
@@ -64,6 +65,7 @@ export default function App() {
 
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
       <Route path="/app" element={<Protected><Layout /></Protected>}>
         <Route index element={<AppHome />} />
