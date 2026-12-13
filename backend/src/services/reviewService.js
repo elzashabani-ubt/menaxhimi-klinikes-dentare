@@ -54,3 +54,10 @@ exports.saveMine = async (input, user) => {
   const id = await repo.create({ patient_id: p.id, dentist_id: input.dentist_id, rating, comment, is_public: 1 });
   return repo.findById(id);
 };
+exports.removeMine = async (id, user) => {
+  const p = await patientRepo.findByUserId(user.id);
+  if (!p) throw new AppError('Profili i pacientit nuk u gjet', 404);
+  const r = await repo.findOwned(id, p.id);
+  if (!r) throw new AppError('Vleresimi nuk u gjet', 404);
+  await repo.remove(id);
+};
