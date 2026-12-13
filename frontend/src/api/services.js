@@ -12,6 +12,9 @@ export const authApi = {
   me: () => request('/auth/me'),
   updateMe: (data) => request('/auth/me', { method: 'PUT', body: data }),
   changePassword: (data) => request('/auth/password', { method: 'PUT', body: data }),
+  forgot: (email) => request('/auth/forgot', { method: 'POST', body: { email } }),
+  reset: (data) => request('/auth/reset', { method: 'POST', body: data }),
+
 };
 
 export const patientApi = {

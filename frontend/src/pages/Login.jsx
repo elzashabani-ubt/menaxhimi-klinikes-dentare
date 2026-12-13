@@ -32,7 +32,7 @@ export default function Login() {
       headline="Mirë se u ktheve në panelin tënd dentar."
       text="Menaxho terminet, trajtimet, recetat dhe faturat, të gjitha në një vend."
       bullets={['Paneli sipas rolit për çdo përdorues', 'Rezervim i shpejtë i termineve', 'Të dhëna të sigurta']}
-      footer={<>Nuk ke llogari? <Link to="/signup">Regjistrohu</Link></>}
+footer={<>Nuk ke llogari? <Link to="/signup">Regjistrohu</Link> · <Link to="/forgot-password">Harrova fjalëkalimin</Link></>}
     >
       <form onSubmit={submit} className="auth-form">
         {error && <p className="error">{error}</p>}
