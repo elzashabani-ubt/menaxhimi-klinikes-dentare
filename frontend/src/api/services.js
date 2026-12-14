@@ -26,6 +26,7 @@ export const patientApi = {
 
 export const appointmentApi = {
   list: (filters) => request(`/appointments${qs(filters)}`),
+  freeSlots: (params) => request(`/appointments/free-slots${qs(params)}`),
   get: (id) => request(`/appointments/${id}`),
   create: (data) => request('/appointments', { method: 'POST', body: data }),
   update: (id, data) => request(`/appointments/${id}`, { method: 'PUT', body: data }),

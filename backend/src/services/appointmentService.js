@@ -137,3 +137,22 @@ exports.remove = async (id, user) => {
   await exports.get(id, user);
   await appointmentRepo.remove(id);
 };
+
+exports.freeSlots = async ({ dentist_id, date, service_id }) => {
+  if (!dentist_id || !date) throw new AppError('Dentisti dhe data jane te detyrueshme', 400);
+  let duration = 30;
+  if (service_id) {
+    const service = await serviceRepo.findById(service_id);
+    if (!service) throw new AppError('Sherbimi nuk ekziston', 404);
+    duration = service.duration_min;
+  }
+  const free = [];
+  for (let i = 0; i < 24; i++) {
+    const time = `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
+    const when = new Date(`${date}T${time}`);
+    if (when < new Date()) continue;
+    try { checkWorkingHours(when, duration); } catch { continue; }
+    if (!(await appointmentRepo.hasConflict(dentist_id, `${date} ${time}:00`, duration))) free.push(time);
+  }
+  return free;
+};

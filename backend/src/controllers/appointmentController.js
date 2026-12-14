@@ -16,3 +16,4 @@ exports.remove = asyncHandler(async (req, res) => { await service.remove(req.par
 exports.treatments = asyncHandler(async (req, res) => res.json({ success: true, data: await treatmentService.list(req.params.id, req.user) }));
 exports.addTreatment = asyncHandler(async (req, res) => res.status(201).json({ success: true, data: await treatmentService.add(req.params.id, req.body, req.user) }));
 exports.removeTreatment = asyncHandler(async (req, res) => res.json({ success: true, data: await treatmentService.remove(req.params.id, req.params.tid, req.user) }));
+exports.freeSlots = asyncHandler(async (req, res) => res.json({ success: true, data: await service.freeSlots(req.query) }));
