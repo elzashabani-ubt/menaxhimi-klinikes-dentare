@@ -5,6 +5,7 @@ const { authorize } = require('../middlewares/auth');
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
 router.get('/', ctrl.list);          
+router.get('/free-slots', ctrl.freeSlots);
 router.get('/:id', ctrl.get);
 router.post('/', authorize('admin', 'receptionist', 'patient'), ctrl.create);
 router.put('/:id', authorize(...STAFF), ctrl.update);

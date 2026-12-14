@@ -33,6 +33,7 @@ export default function Appointments() {
   const [ok, setOk] = useState('');
   const [mine, setMine] = useState([]);
   const [rate, setRate] = useState(null);
+  const [slots, setSlots] = useState([]);
 
   const load = () => appointmentApi.list({ search, status }).then(setItems).catch((e) => setError(e.message));
 
@@ -45,6 +46,20 @@ export default function Appointments() {
   }, []);
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  useEffect(() => {
+    setSlots([]);
+    if (!form.dentist_id || !form.date) return;
+    let active = true;
+    appointmentApi.freeSlots({ dentist_id: form.dentist_id, date: form.date, service_id: form.service_id })
+      .then((list) => {
+        if (!active) return;
+        setSlots(list);
+        setForm((f) => (list.includes(f.time) ? f : { ...f, time: '' }));
+      })
+      .catch((e) => setError(e.message));
+    return () => { active = false; };
+  }, [form.dentist_id, form.date, form.service_id]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -143,7 +158,7 @@ export default function Appointments() {
           <input type="date" min={todayStr()} value={form.date} onChange={set('date')} required />
           <select value={form.time} onChange={set('time')} required>
             <option value="">Zgjidh orën</option>
-            {HOURS.map((h) => <option key={h} value={h}>{h}</option>)}
+            {slots.map((h) => <option key={h} value={h}>{h}</option>)}
           </select>
           <input placeholder="Arsyeja" value={form.reason} onChange={set('reason')} />
           <button type="submit">Cakto termin</button>
