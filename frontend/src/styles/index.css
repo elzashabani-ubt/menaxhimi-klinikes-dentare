@@ -1,3 +1,4 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
 :root {
   --blue: #16877D;
   --blue-d: #155E59;
@@ -469,3 +470,34 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   }
 }
 .btn-sm .icon { vertical-align: -3px; }
+
+
+/* ===== DIZAJNI I RI ===== */
+:root {
+  --blue: #125E5A; --blue-d: #0F3F3C; --indigo: #125E5A;
+  --navy: #0F3F3C; --text: #0F2E2E; --muted: #47635F;
+  --line: #BFDDD6; --bg-mint: #DDEFEB; --surface-soft: #CDE7E1;
+  --primary: #125E5A; --primary-hover: #16877D;
+  --coral: #FF7A59; --coral-hover: #FF9276;
+}
+body { font-family: Poppins, system-ui, sans-serif; }
+.site-nav { background: var(--navy); border-bottom: 0; }
+.logo, .logo span, .burger, .site-nav nav a { color: #fff; }
+.site-nav nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
+.site-nav nav a.active { background: transparent; border-radius: 0; box-shadow: inset 0 -3px var(--coral); }
+.site-nav .btn-outline { background: transparent; color: #fff; border-color: transparent; }
+.btn, .btn-outline { border-radius: 40px; }
+.btn:not(.light), .auth-form button, .contact-form button, .service-bottom button { background: var(--coral); border-color: var(--coral); color: #2A0E06; }
+.btn:not(.light):hover, .auth-form button:hover, .contact-form button:hover, .service-bottom button:hover { background: var(--coral-hover); border-color: var(--coral-hover); color: #2A0E06; }
+.hero, .page-head { background: var(--surface-soft); }
+.section { padding-top: 48px; padding-bottom: 48px; }
+.section.alt { background: var(--bg-mint); }
+.section.alt .site-card, .section.alt .step { background: #fff; }
+.stats-strip { background: var(--primary); border: 0; padding-top: 22px; padding-bottom: 22px; }
+.stats-strip > div { background: transparent; border: 0; padding: 4px; }
+.stats-strip b, .stats-strip span { color: #fff; }
+.card, .site-card, .auth-box, .modal, .manage-card, .stat, .kpi { border-radius: 20px; }
+
+/* Rregullimi i fushave ne formen e regjistrimit */
+.two-cols > * { min-width: 0; }
+.field input, .field select, .field textarea { width: 100%; }
