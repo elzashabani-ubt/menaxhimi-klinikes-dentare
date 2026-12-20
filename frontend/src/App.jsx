@@ -30,13 +30,13 @@ import Prescriptions from './pages/Prescriptions.jsx';
 import ReceptionHome from './pages/ReceptionHome.jsx';
 import DentistHome from './pages/DentistHome.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
+import ScrollMemory from './components/ScrollMemory.jsx';
 
 const STAFF = ['admin', 'dentist', 'receptionist'];
 
 function Protected({ children }) {
   const { user } = useAuth();
   const location = useLocation();
-
   return user ? children : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 }
 
@@ -55,38 +55,41 @@ function AppHome() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/services" element={<PublicServices />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-      </Route>
+    <>
+      <ScrollMemory />
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/services" element={<PublicServices />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+        </Route>
 
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
-      <Route path="/app" element={<Protected><Layout /></Protected>}>
-        <Route index element={<AppHome />} />
-        <Route path="appointments" element={<Appointments />} />
-        <Route path="appointments/:id" element={<AppointmentDetail />} />
-        <Route path="invoices" element={<Roles allow={['admin', 'receptionist', 'patient']}><Invoices /></Roles>} />
-        <Route path="reports" element={<Roles allow={['admin']}><Reports /></Roles>} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="patients" element={<Roles allow={STAFF}><Patients /></Roles>} />
-        <Route path="users" element={<Roles allow={['admin']}><Users /></Roles>} />
-        <Route path="services" element={<Roles allow={['admin', 'receptionist']}><ServicesAdmin /></Roles>} />
-        <Route path="inventory" element={<Roles allow={['admin', 'receptionist']}><InventoryAdmin /></Roles>} />
-        <Route path="reviews" element={<Roles allow={['admin']}><ReviewsAdmin /></Roles>} />
-        <Route path="messages" element={<Roles allow={['admin']}><MessagesAdmin /></Roles>} />
-        <Route path="settings" element={<Roles allow={['admin']}><SettingsAdmin /></Roles>} />
-        <Route path="equipment" element={<Roles allow={['admin']}><EquipmentAdmin /></Roles>} />
-        <Route path="faq" element={<Roles allow={['admin']}><FaqAdmin /></Roles>} />
-        <Route path="prescriptions" element={<Roles allow={['admin', 'dentist', 'patient']}><Prescriptions /></Roles>} />
-      </Route>
+        <Route path="/app" element={<Protected><Layout /></Protected>}>
+          <Route index element={<AppHome />} />
+          <Route path="appointments" element={<Appointments />} />
+          <Route path="appointments/:id" element={<AppointmentDetail />} />
+          <Route path="invoices" element={<Roles allow={['admin', 'receptionist', 'patient']}><Invoices /></Roles>} />
+          <Route path="reports" element={<Roles allow={['admin']}><Reports /></Roles>} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="patients" element={<Roles allow={STAFF}><Patients /></Roles>} />
+          <Route path="users" element={<Roles allow={['admin']}><Users /></Roles>} />
+          <Route path="services" element={<Roles allow={['admin', 'receptionist']}><ServicesAdmin /></Roles>} />
+          <Route path="inventory" element={<Roles allow={['admin', 'receptionist']}><InventoryAdmin /></Roles>} />
+          <Route path="reviews" element={<Roles allow={['admin']}><ReviewsAdmin /></Roles>} />
+          <Route path="messages" element={<Roles allow={['admin']}><MessagesAdmin /></Roles>} />
+          <Route path="settings" element={<Roles allow={['admin']}><SettingsAdmin /></Roles>} />
+          <Route path="equipment" element={<Roles allow={['admin']}><EquipmentAdmin /></Roles>} />
+          <Route path="faq" element={<Roles allow={['admin']}><FaqAdmin /></Roles>} />
+          <Route path="prescriptions" element={<Roles allow={['admin', 'dentist', 'patient']}><Prescriptions /></Roles>} />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
