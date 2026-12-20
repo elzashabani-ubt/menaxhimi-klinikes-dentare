@@ -188,7 +188,7 @@ export default function Appointments() {
                   <td>{a.service_name || a.reason || '—'}</td>
                   <td>{fmtDateTime(a.appointment_date)}</td>
                   {!isPatient && <td>{a.risk != null ? <span className={`risk ${riskLevel(a.risk)}`}>{a.risk}%</span> : '—'}</td>}
-                  <td><span className={`badge ${a.status}`}>{STATUS[a.status].label}</span></td>
+                  <td><span className={`badge ${a.status}`}>{STATUS[a.status]?.label ?? a.status ?? '—'}</span></td>
                   <td className="row-actions">
                     <Link className="btn-sm" to={`/app/appointments/${a.id}`} title="Shiko" aria-label="Shiko"><Icon name="eye" size={16} /></Link>
                     {isPatient && ['pending', 'confirmed'].includes(a.status) && <button className="danger" onClick={() => cancel(a.id)}>Anulo</button>}

@@ -14,7 +14,7 @@ exports.serviceCounts = (dentistId) => {
   return q(
     `SELECT COALESCE(s.name, NULLIF(a.reason, ''), 'Tjetër') AS name, COUNT(*) AS count
      FROM appointments a LEFT JOIN services s ON s.id = a.service_id ${w.sql}
-     GROUP BY name ORDER BY count DESC LIMIT 6`, w.params);
+     GROUP BY 1 ORDER BY count DESC LIMIT 6`, w.params);
 };
 
 exports.monthlyCounts = (dentistId) => {

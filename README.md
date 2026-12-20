@@ -1,4 +1,3 @@
-
 # DentaCare: Sistemi i Menaxhimit të Klinikës Dentare
 
 Aplikacion web për menaxhimin e një klinike dentare: termine, pacientë, trajtime, receta, fatura, pagesa, raporte dhe faqe publike.
@@ -39,7 +38,8 @@ npm run dev
 |------|-------|-------------|
 | Administrator | admin@clinic.com | Admin1234 |
 | Dentist | dentist@clinic.com | Dentist1234 |
-| Dentist | elira@clinic.com | Dentist1234 |
+| Dentist | blerta@dentacare.com | Dentist1234 |
+| Dentist | driton@dentacare.com | Dentist1234 |
 | Recepsionist | reception@clinic.com | Reception1234 |
 | Pacient | regjistrohet vetë te `/signup` | |
 
